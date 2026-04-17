@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalesIQ — Field Sales Quiz Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,300;9..144,700&display=swap" rel="stylesheet">
+<!-- SheetJS for Excel parsing -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#0d0f14;--s1:#13161d;--s2:#1a1e28;--bd:rgba(255,255,255,0.07);--bdh:rgba(255,255,255,0.15);--tx:#f0f0ec;--mu:#7a7f8e;--ac:#c8ff00;--acd:rgba(200,255,0,0.12);--go:#f5c842;--god:rgba(245,200,66,0.12);--re:#ff5e5e;--red:rgba(255,94,94,0.1);--bl:#5b9cf6;--bld:rgba(91,156,246,0.1);--gr:#4dd68c;--grd:rgba(77,214,140,0.1);--or:#ff9f43;--ord:rgba(255,159,67,0.1);--pu:#a29bfe;--pud:rgba(162,155,254,0.1);--r:10px;--rl:16px;--t:.18s cubic-bezier(.4,0,.2,1)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:14px;line-height:1.6;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(200,255,0,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(200,255,0,0.015) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;top:-250px;right:-250px;width:700px;height:700px;background:radial-gradient(circle,rgba(200,255,0,0.05) 0%,transparent 65%);pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:62px;border-bottom:1px solid var(--bd);background:rgba(13,15,20,0.92);backdrop-filter:blur(16px);position:sticky;top:0;z-index:300;flex-shrink:0;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-mark{width:34px;height:34px;background:var(--ac);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-text{font-family:'Fraunces',serif;font-size:19px;font-weight:700;letter-spacing:-.5px}
+.logo-text em{color:var(--ac);font-style:normal}
+.nav-tabs{display:flex;gap:2px;background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:3px}
+.ntab{padding:6px 16px;font-size:13px;font-weight:500;cursor:pointer;border-radius:7px;color:var(--mu);border:none;background:none;font-family:inherit;transition:all var(--t);white-space:nowrap}
+.ntab:hover{color:var(--tx)}
+.ntab.on{background:var(--s2);color:var(--tx)}
+.nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.rep-chip{display:flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--bd);border-radius:99px;padding:4px 12px 4px 5px}
+.rchip-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.btn-out{font-size:11px;color:var(--mu);cursor:pointer;padding:5px 10px;border-radius:7px;border:1px solid var(--bd);background:none;font-family:inherit;transition:all var(--t)}
+.btn-out:hover{color:var(--re);border-color:rgba(255,94,94,0.3)}
+.btn-share{display:flex;align-items:center;gap:6px;background:var(--acd);border:1px solid rgba(200,255,0,0.22);color:var(--ac);padding:7px 14px;border-radius:var(--r);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all var(--t)}
+.btn-share:hover{background:rgba(200,255,0,0.2)}
+
+/* LAYOUT */
+.layout{display:flex;flex:1;min-height:0}
+.sidebar{width:220px;flex-shrink:0;border-right:1px solid var(--bd);padding:14px 10px;display:flex;flex-direction:column;gap:2px;background:rgba(13,15,20,0.4)}
+.slabel{font-size:10px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;color:var(--mu);padding:10px 10px 4px;margin-top:6px}
+.sitem{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r);cursor:pointer;color:var(--mu);font-size:13px;font-weight:500;transition:all var(--t);border:1px solid transparent;user-select:none}
+.sitem:hover{color:var(--tx);background:var(--s1)}
+.sitem.on{color:var(--tx);background:var(--s2);border-color:var(--bd)}
+.sitem.on .sico{color:var(--ac)}
+.sico{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sbadge{margin-left:auto;background:var(--ac);color:#000;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;font-family:'DM Mono',monospace}
+.sbadge-re{background:var(--re);color:#fff}
+.sfooter{margin-top:auto;padding:11px;border:1px solid var(--bd);border-radius:var(--r);background:var(--s1);margin-top:16px}
+.gs-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu);cursor:pointer}
+.gsdot{width:7px;height:7px;border-radius:50%;background:var(--mu);flex-shrink:0;transition:all .3s}
+.gsdot.live{background:var(--gr);box-shadow:0 0 8px var(--gr);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* MAIN */
+.main{flex:1;padding:26px;overflow-y:auto;min-width:0}
+.page{display:none;animation:fi .2s ease}
+.page.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.ph{margin-bottom:22px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.ptitle{font-family:'Fraunces',serif;font-size:27px;font-weight:700;letter-spacing:-.5px;line-height:1.2}
+.psub{font-size:13px;color:var(--mu);margin-top:4px}
+
+/* METRICS */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.mgrid5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.mc{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);padding:16px 18px;position:relative;overflow:hidden;transition:border-color var(--t)}
+.mc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ac);opacity:0;transition:opacity var(--t)}
+.mc:hover{border-color:var(--bdh)}
+.mc:hover::before{opacity:1}
+.mc.ac-top::before{opacity:1}
+.mlabel{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);margin-bottom:8px}
+.mval{font-size:24px;font-weight:600;font-family:'DM Mono',monospace;letter-spacing:-1px}
+.msub{font-size:11px;color:var(--mu);margin-top:5px}
+.mup{color:var(--gr)}
+.mre{color:var(--re)}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);padding:20px 22px;margin-bottom:14px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.ct{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.cti{color:var(--ac)}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{padding:0 10px 9px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);border-bottom:1px solid var(--bd)}
+tbody td{padding:10px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,0.02)}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.fl{display:flex;align-items:center;gap:10px}
+.rn{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;background:var(--s2);color:var(--mu);font-family:'DM Mono',monospace}
+.rn1{background:rgba(245,200,66,0.15);color:var(--go)}
+.rn2{background:rgba(180,180,180,0.12);color:#b4b4b4}
+.rn3{background:rgba(200,140,80,0.12);color:#c88c50}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.b-go{background:var(--god);color:var(--go);border:1px solid rgba(245,200,66,0.2)}
+.b-si{background:rgba(180,180,180,0.1);color:#b4b4b4;border:1px solid rgba(180,180,180,0.15)}
+.b-br{background:rgba(200,140,80,0.1);color:#c88c50;border:1px solid rgba(200,140,80,0.15)}
+.b-bl{background:var(--bld);color:var(--bl);border:1px solid rgba(91,156,246,0.15)}
+.b-gr{background:var(--grd);color:var(--gr);border:1px solid rgba(77,214,140,0.15)}
+.b-wa{background:rgba(255,180,0,0.1);color:#ffb400;border:1px solid rgba(255,180,0,0.15)}
+.b-re{background:var(--red);color:var(--re);border:1px solid rgba(255,94,94,0.15)}
+.b-ac{background:var(--acd);color:var(--ac);border:1px solid rgba(200,255,0,0.2)}
+.b-or{background:var(--ord);color:var(--or);border:1px solid rgba(255,159,67,0.15)}
+.b-pu{background:var(--pud);color:var(--pu);border:1px solid rgba(162,155,254,0.15)}
+.b-mu{background:rgba(122,127,142,0.12);color:var(--mu);border:1px solid rgba(122,127,142,0.2)}
+.sbar-w{display:flex;align-items:center;gap:8px}
+.sbar{flex:1;height:5px;background:var(--s2);border-radius:99px;overflow:hidden;min-width:50px}
+.sbar-f{height:100%;border-radius:99px}
+.stxt{font-family:'DM Mono',monospace;font-size:12px;min-width:34px;text-align:right}
+.pbar{width:100%;height:4px;background:var(--s2);border-radius:99px;overflow:hidden;margin:8px 0 22px}
+.pbar-f{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),#80c000);transition:width .4s cubic-bezier(.4,0,.2,1)}
+
+/* AUTH SCREENS */
+.auth-outer{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;flex-direction:column;gap:16px}
+.auth-card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);padding:48px 44px;width:100%;max-width:420px;text-align:center}
+.auth-tabs{display:flex;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:3px;margin-bottom:24px}
+.atab{flex:1;padding:8px;font-size:13px;font-weight:500;cursor:pointer;border-radius:7px;color:var(--mu);border:none;background:none;font-family:inherit;transition:all var(--t)}
+.atab.on{background:var(--s1);color:var(--tx)}
+.auth-icon{font-size:40px;margin-bottom:14px}
+.auth-title{font-family:'Fraunces',serif;font-size:22px;font-weight:700;margin-bottom:6px;letter-spacing:-.3px}
+.auth-sub{font-size:13px;color:var(--mu);margin-bottom:22px;line-height:1.6}
+.auth-field{width:100%;background:var(--s2);border:1px solid var(--bd);color:var(--tx);font-size:15px;font-family:'DM Mono',monospace;padding:13px 16px;border-radius:var(--r);outline:none;text-align:center;letter-spacing:3px;transition:border-color var(--t);margin-bottom:12px;display:block}
+.auth-field:focus{border-color:rgba(200,255,0,0.5);background:rgba(200,255,0,0.03)}
+.auth-field::placeholder{letter-spacing:1px;font-size:13px;color:var(--mu)}
+.btn-auth{width:100%;background:var(--ac);color:#000;border:none;padding:13px;border-radius:var(--r);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:all var(--t)}
+.btn-auth:hover{background:#d4ff20;transform:translateY(-1px)}
+.auth-err{font-size:12px;color:var(--re);margin-top:10px;min-height:18px}
+.auth-hint{font-size:11px;color:var(--mu);margin-top:14px;padding:10px 14px;background:var(--s2);border-radius:8px;text-align:left;line-height:1.7;border-left:2px solid rgba(200,255,0,0.3)}
+
+/* QUIZ */
+.qwrap{max-width:640px;margin:0 auto}
+.qstart{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);padding:48px 44px;text-align:center}
+.qstitle{font-family:'Fraunces',serif;font-size:24px;font-weight:700;margin-bottom:8px;letter-spacing:-.5px}
+.qpills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 24px}
+.qpill{display:inline-flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:6px 14px;font-size:12px;color:var(--mu)}
+.qpill strong{color:var(--tx)}
+.btn-start{background:var(--ac);color:#000;border:none;padding:13px 36px;border-radius:var(--r);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:all var(--t)}
+.btn-start:hover{background:#d4ff20;transform:translateY(-1px)}
+.timer-bar{width:100%;height:6px;background:var(--s2);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.timer-fill{height:100%;border-radius:99px;background:var(--gr);transition:width 1s linear,background .5s}
+.timer-txt{font-family:'DM Mono',monospace;font-size:12px;color:var(--mu);text-align:right;margin-bottom:4px}
+.qcard{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);padding:28px}
+.qmeta{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);font-family:'DM Mono',monospace;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.qqtext{font-size:16px;font-weight:500;line-height:1.5;margin-bottom:20px}
+.qopt{display:flex;align-items:center;gap:14px;padding:13px 16px;border:1px solid var(--bd);border-radius:var(--r);margin-bottom:8px;cursor:pointer;font-size:14px;transition:all var(--t);background:transparent;color:var(--tx);width:100%;text-align:left;font-family:inherit}
+.qopt:hover{border-color:var(--bdh);background:rgba(255,255,255,0.02)}
+.oletter{width:28px;height:28px;border-radius:50%;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:'DM Mono',monospace;flex-shrink:0;transition:all var(--t);color:var(--mu);background:var(--s2)}
+.qopt:hover .oletter{border-color:var(--ac);color:var(--ac)}
+/* Correct/incorrect feedback intentionally hidden from reps to prevent answer sharing */
+.qopt.sel{border-color:rgba(200,255,0,0.35);background:var(--acd)}
+.qopt.sel .oletter{border-color:var(--ac);color:var(--ac);background:rgba(200,255,0,0.15)}
+.qfb{display:none}
+.qfoot{display:flex;justify-content:flex-end;margin-top:18px}
+.btn-next{background:var(--ac);color:#000;border:none;padding:10px 24px;border-radius:var(--r);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all var(--t)}
+.btn-next:hover{background:#d4ff20}
+.rcard{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);padding:48px;text-align:center}
+.sring{width:110px;height:110px;border-radius:50%;border:3px solid var(--ac);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 18px;background:var(--acd);box-shadow:0 0 40px rgba(200,255,0,0.1)}
+.sbig{font-size:28px;font-weight:700;font-family:'DM Mono',monospace;color:var(--ac)}
+.sof{font-size:11px;color:var(--mu);margin-top:2px}
+.stars{font-size:22px;letter-spacing:3px;margin:10px 0}
+.ston{color:var(--go)}
+.stof{color:var(--s2)}
+.ptspill{display:inline-flex;align-items:center;gap:8px;background:var(--acd);border:1px solid rgba(200,255,0,0.2);color:var(--ac);padding:8px 20px;border-radius:99px;font-size:14px;font-weight:700;margin:10px 0}
+.rwpill{display:inline-flex;align-items:center;gap:6px;background:var(--god);border:1px solid rgba(245,200,66,0.25);color:var(--go);padding:7px 18px;border-radius:99px;font-size:13px;font-weight:700;margin:6px 0}
+.syncnote{font-size:12px;color:var(--mu);display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}
+
+/* ADMIN FORMS */
+.notice{display:flex;align-items:flex-start;gap:10px;background:var(--s1);border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:var(--r);padding:11px 15px;margin-bottom:14px;font-size:12px;color:var(--mu);line-height:1.7}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 13px;border-radius:99px;font-size:12px;font-weight:500;border:1px solid var(--bd);cursor:pointer;background:var(--s2);color:var(--mu);transition:all var(--t);user-select:none}
+.chip:hover{border-color:var(--bdh);color:var(--tx)}
+.chip.on{background:var(--acd);color:var(--ac);border-color:rgba(200,255,0,0.3)}
+.chip.live{background:var(--grd);color:var(--gr);border-color:rgba(77,214,140,0.25)}
+.chip.off{background:rgba(255,94,94,0.08);color:var(--re);border-color:rgba(255,94,94,0.2)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.fg4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.fg6{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--mu)}
+input[type=text],input[type=number],input[type=password],select.fsel,textarea.fta{background:var(--s2);border:1px solid var(--bd);color:var(--tx);font-size:13px;font-family:inherit;padding:9px 12px;border-radius:var(--r);outline:none;width:100%;transition:border-color var(--t)}
+input[type=text]:focus,input[type=number]:focus,input[type=password]:focus,select.fsel:focus,textarea.fta:focus{border-color:rgba(200,255,0,0.4);background:rgba(200,255,0,0.03)}
+select.fsel{cursor:pointer}
+textarea.fta{resize:vertical;min-height:80px}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.qblock{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:13px 15px;margin-bottom:8px}
+.qbh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:7px}
+.qbt{font-size:13px;font-weight:500;flex:1;line-height:1.4}
+.qog{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.qop{font-size:11px;padding:4px 10px;border-radius:6px;color:var(--mu);background:var(--s1)}
+.qop.cor{background:var(--grd);color:var(--gr);font-weight:600}
+.qadd{border:1px dashed rgba(200,255,0,0.18);border-radius:var(--rl);padding:18px;background:rgba(200,255,0,0.02);margin-top:13px}
+.qadd-title{font-size:12px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.7px;margin-bottom:13px}
+.dvdr{border:none;border-top:1px solid var(--bd);margin:14px 0}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:400;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);padding:26px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;position:relative}
+.modal-title{font-family:'Fraunces',serif;font-size:19px;font-weight:700;margin-bottom:18px;letter-spacing:-.3px}
+.modal-close{position:absolute;top:14px;right:14px;background:var(--s2);border:1px solid var(--bd);color:var(--mu);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;font-family:inherit;transition:all var(--t)}
+.modal-close:hover{color:var(--tx);border-color:var(--bdh)}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed rgba(200,255,0,0.2);border-radius:var(--rl);padding:32px;text-align:center;cursor:pointer;transition:all var(--t);background:rgba(200,255,0,0.01)}
+.upload-zone:hover,.upload-zone.drag{border-color:rgba(200,255,0,0.5);background:rgba(200,255,0,0.04)}
+.upload-icon{font-size:36px;margin-bottom:10px}
+.upload-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.upload-sub{font-size:12px;color:var(--mu)}
+.upload-preview{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);margin-top:14px;overflow:hidden}
+.upload-preview table{font-size:11px}
+.upload-preview thead th{padding:6px 8px;font-size:10px}
+.upload-preview tbody td{padding:6px 8px}
+
+/* REMINDER */
+.remind-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);gap:12px;flex-wrap:wrap}
+.remind-row:last-child{border-bottom:none}
+.rlog-item{display:flex;align-items:center;gap:10px;padding:7px 11px;background:var(--s2);border-radius:8px;margin-bottom:5px;font-size:12px}
+.rlog-item:last-child{margin-bottom:0}
+
+/* REWARDS SECTION */
+.rwgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:4px}
+.rwcard{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);padding:18px 14px;text-align:center;opacity:.4;transition:all var(--t)}
+.rwcard.earned{opacity:1;border-color:rgba(245,200,66,0.25);background:linear-gradient(135deg,var(--s1) 0%,rgba(245,200,66,0.05) 100%)}
+.rwcard.earned:hover{border-color:rgba(245,200,66,0.45)}
+.rwico{font-size:30px;margin-bottom:7px}
+.rwtitle{font-size:13px;font-weight:600}
+.rwdesc{font-size:11px;color:var(--mu);margin-top:3px}
+.rwtag{font-size:10px;font-weight:700;color:var(--go);margin-top:7px;text-transform:uppercase;letter-spacing:.8px}
+
+/* REP REWARD BANNER */
+.reward-banner{background:linear-gradient(135deg,rgba(245,200,66,0.1) 0%,rgba(200,255,0,0.08) 100%);border:1px solid rgba(245,200,66,0.2);border-radius:var(--rl);padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.rb-ico{font-size:40px;flex-shrink:0}
+.rb-pts{font-family:'DM Mono',monospace;font-size:32px;font-weight:700;color:var(--go);letter-spacing:-1px}
+.rb-label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.7px;margin-top:2px}
+.rb-val{font-size:13px;color:var(--tx);margin-top:4px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:var(--r);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all var(--t);border:1px solid var(--bd);background:var(--s2);color:var(--tx)}
+.btn:hover{border-color:var(--bdh);background:rgba(255,255,255,0.06)}
+.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.bp{background:var(--ac);color:#000;border-color:var(--ac)}
+.bp:hover{background:#d4ff20}
+.bd_{color:var(--re);border-color:rgba(255,94,94,0.2)}
+.bd_:hover{background:var(--red)}
+.bor{color:var(--or);border-color:rgba(255,159,67,0.2)}
+.bor:hover{background:var(--ord)}
+.bsm{padding:5px 12px;font-size:11px}
+.bxs{padding:4px 9px;font-size:10px}
+
+/* STEP GUIDE */
+.step-row{display:flex;gap:10px;margin-bottom:9px;align-items:flex-start}
+.step-n{width:20px;height:20px;border-radius:50%;background:var(--ac);color:#000;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-txt{font-size:13px;color:var(--mu);line-height:1.6}
+.step-txt strong{color:var(--tx)}
+.cpill{display:inline-block;background:var(--s2);border:1px solid var(--bd);font-family:'DM Mono',monospace;font-size:11px;padding:1px 7px;border-radius:5px;color:var(--ac)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--tx);color:var(--bg);padding:10px 22px;border-radius:99px;font-size:13px;font-weight:600;z-index:9999;pointer-events:none;opacity:0;transition:all .25s cubic-bezier(.4,0,.2,1);white-space:nowrap;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--re);color:#fff}
+
+/* RESPONSIVE */
+@media(max-width:900px){.sidebar{display:none}.mgrid{grid-template-columns:repeat(2,1fr)}.mgrid5{grid-template-columns:repeat(2,1fr)}.nav-tabs{display:none}}
+@media(max-width:600px){.mgrid,.mgrid5{grid-template-columns:1fr 1fr}.fg,.fg3,.fg6{grid-template-columns:1fr}.fg4{grid-template-columns:1fr 1fr}.rwgrid{grid-template-columns:1fr 1fr}.main{padding:14px}.auth-card,.qstart,.rcard{padding:30px 20px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- AUTH SCREEN (shown before login) -->
+<div id="authScreen" style="display:none">
+  <div class="auth-outer">
+    <div class="logo" style="margin-bottom:8px">
+      <div class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+      <span class="logo-text">Sales<em>IQ</em></span>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="atab on" id="tabRep" onclick="switchAuthTab('rep')">Field Rep</button>
+        <button class="atab" id="tabAdmin" onclick="switchAuthTab('admin')">Admin</button>
+      </div>
+      <!-- REP LOGIN -->
+      <div id="repLoginForm">
+        <div class="auth-icon">🪪</div>
+        <div class="auth-title">Field Rep Access</div>
+        <div class="auth-sub">Enter your Employee ID to access today's quiz</div>
+        <input type="text" class="auth-field" id="repEmpId" maxlength="20" placeholder="Employee ID (e.g. EMP001)" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')loginRep()">
+        <button class="btn-auth" onclick="loginRep()">Access portal →</button>
+        <div class="auth-err" id="repErr"></div>
+        <div class="auth-hint">Your Employee ID was assigned by your manager. Contact your supervisor if you don't have one.</div>
+      </div>
+      <!-- ADMIN LOGIN -->
+      <div id="adminLoginForm" style="display:none">
+        <div class="auth-icon">🔐</div>
+        <div class="auth-title">Admin Login</div>
+        <div class="auth-sub">Enter your admin credentials to manage quizzes and view reports</div>
+        <input type="text" class="auth-field" id="adminUser" placeholder="Username" autocomplete="off" onkeydown="if(event.key==='Enter')loginAdmin()" style="letter-spacing:1px;margin-bottom:10px">
+        <input type="password" class="auth-field" id="adminPass" placeholder="Password" autocomplete="off" onkeydown="if(event.key==='Enter')loginAdmin()" style="letter-spacing:3px">
+        <button class="btn-auth" onclick="loginAdmin()">Sign in →</button>
+        <div class="auth-err" id="adminErr"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP (shown after login) -->
+<nav class="nav" id="mainNav" style="display:none">
+  <div class="logo">
+    <div class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+    <span class="logo-text">Sales<em>IQ</em></span>
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+  <div class="nav-right" id="navRight"></div>
+</nav>
+
+<div class="layout" id="mainLayout" style="display:none">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+
+    <!-- ADMIN DASHBOARD -->
+    <div class="page" id="pg-dashboard">
+      <div class="ph">
+        <div><div class="ptitle">Dashboard</div><div class="psub" id="dashDate">Today's overview</div></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div id="activeQPill"></div>
+          <button class="btn bsm" onclick="loadDash()">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="mgrid5">
+        <div class="mc ac-top"><div class="mlabel">Completion</div><div class="mval" id="mComp">—</div><div class="msub" id="mCompSub">—</div></div>
+        <div class="mc"><div class="mlabel">Avg score</div><div class="mval" id="mAvg">—</div><div class="msub" id="mAvgSub">—</div></div>
+        <div class="mc"><div class="mlabel">Top score</div><div class="mval" id="mTop">—</div><div class="msub" id="mTopSub">—</div></div>
+        <div class="mc"><div class="mlabel">Points awarded</div><div class="mval" id="mPts">—</div><div class="msub">today</div></div>
+        <div class="mc"><div class="mlabel">Reward value</div><div class="mval" id="mReward">—</div><div class="msub" id="mRewardSub">earned today</div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><span class="cti">🏆</span> Today's leaderboard</div></div>
+        <table><thead><tr><th>#</th><th>Rep</th><th>Emp ID</th><th>Region</th><th>RH</th><th>ZH</th><th>Score</th><th>Points</th><th>Reward</th><th>Award</th></tr></thead><tbody id="lbBody"><tr><td colspan="10" style="text-align:center;padding:28px;color:var(--mu);">No submissions yet today</td></tr></tbody></table>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><span class="cti">📋</span> Full team status</div><div id="pendCount" style="font-size:12px;color:var(--mu);"></div></div>
+        <table><thead><tr><th>Name</th><th>Emp ID</th><th>Region</th><th>RH</th><th>ZH</th><th>BL</th><th>Status</th><th>Score</th><th>Time</th></tr></thead><tbody id="statusBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- QUIZ PAGE -->
+    <div class="page" id="pg-quiz">
+      <div class="qwrap" id="quizContainer"></div>
+    </div>
+
+    <!-- REP MY STATS -->
+    <div class="page" id="pg-mystats">
+      <div class="ph"><div><div class="ptitle" id="rdTitle">My Dashboard</div><div class="psub">Your personal performance</div></div></div>
+      <div id="rewardBanner"></div>
+      <div class="mgrid">
+        <div class="mc"><div class="mlabel">Total points</div><div class="mval" id="rdPts">—</div><div class="msub">all time</div></div>
+        <div class="mc"><div class="mlabel">Total reward</div><div class="mval" id="rdReward" style="color:var(--go)">—</div><div class="msub">earned</div></div>
+        <div class="mc"><div class="mlabel">Quizzes done</div><div class="mval" id="rdQ">—</div><div class="msub">completed</div></div>
+        <div class="mc"><div class="mlabel">My rank</div><div class="mval" id="rdRank">—</div><div class="msub">leaderboard</div></div>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:13px;"><span class="cti">📅</span> My quiz history</div>
+        <table><thead><tr><th>Date</th><th>Quiz</th><th>Score</th><th>Points</th><th>Reward earned</th></tr></thead><tbody id="rdHist"><tr><td colspan="5" style="text-align:center;padding:22px;color:var(--mu);">No history yet</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div class="page" id="pg-admin">
+      <div class="ph"><div><div class="ptitle">Admin panel</div><div class="psub">Manage quizzes, reps, reminders &amp; rewards</div></div></div>
+
+      <!-- QUIZZES -->
+      <div class="card">
+        <div class="ch"><div class="ct"><span class="cti">📝</span> Quizzes</div><button class="btn bp bsm" onclick="newQuiz()">+ New quiz</button></div>
+        <div class="chips" id="quizChips" style="margin-bottom:14px;"></div>
+        <div id="quizEditor"><div style="font-size:13px;color:var(--mu);">Select a quiz above to edit, or create a new one.</div></div>
+      </div>
+
+      <!-- REPS -->
+      <div class="card">
+        <div class="ch">
+          <div class="ct"><span class="cti">👥</span> Rep roster <span style="font-size:12px;color:var(--mu);font-weight:400;" id="repCountLabel"></span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn bsm" onclick="openBulkUpload()">📂 Bulk upload Excel</button>
+            <button class="btn bp bsm" onclick="showForm('addRepForm')">+ Add rep</button>
+          </div>
+        </div>
+        <table><thead><tr><th>Name</th><th>Emp ID</th><th>Region</th><th>RH</th><th>ZH</th><th>Business Leader</th><th>Pts</th><th></th></tr></thead><tbody id="repBody"></tbody></table>
+        <div id="addRepForm" style="display:none;margin-top:13px;">
+          <div class="dvdr"></div>
+          <div style="font-size:12px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;">Add new rep</div>
+          <div class="fg3" style="margin-bottom:10px;">
+            <div class="field"><label>Full name</label><input type="text" id="nrName" placeholder="e.g. Aisha Malik"></div>
+            <div class="field"><label>Employee ID</label><input type="text" id="nrEmpId" placeholder="e.g. EMP009"></div>
+            <div class="field"><label>Region</label><input type="text" id="nrRegion" placeholder="e.g. North"></div>
+          </div>
+          <div class="fg3" style="margin-bottom:12px;">
+            <div class="field"><label>RH (Regional Head)</label><input type="text" id="nrRH" placeholder="e.g. Rahul M."></div>
+            <div class="field"><label>ZH (Zonal Head)</label><input type="text" id="nrZH" placeholder="e.g. Priya S."></div>
+            <div class="field"><label>Business Leader</label><input type="text" id="nrBL" placeholder="e.g. Ankit K."></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn bp bsm" onclick="addRep()">Add rep</button>
+            <button class="btn bsm" onclick="hideForm('addRepForm')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REMINDERS -->
+      <div class="card">
+        <div class="ch">
+          <div class="ct"><span class="cti">🔔</span> Reminders</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn bor bsm" onclick="sendAllReminders()">📣 Remind all pending</button>
+            <button class="btn bsm" onclick="copyAllMsgs()">📋 Copy all messages</button>
+          </div>
+        </div>
+        <div style="background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:12px 15px;margin-bottom:13px;font-size:12px;color:var(--mu);line-height:1.8;">
+          <strong style="color:var(--tx);">Message preview:</strong><br>
+          <span id="remindPreview">Hi [Name], please complete today's quiz on SalesIQ using your Employee ID. Link: [portal link]</span>
+        </div>
+        <div class="field" style="margin-bottom:13px;">
+          <label>Custom message (use [Name], [EmpID], [portal link] as placeholders)</label>
+          <textarea class="fta" id="customMsg" oninput="updatePreview()" placeholder="Leave blank to use default message..."></textarea>
+        </div>
+        <div id="pendRepList" style="margin-bottom:13px;"></div>
+        <div class="dvdr"></div>
+        <div style="font-size:11px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;">Reminder log (today)</div>
+        <div id="remindLog" style="max-height:180px;overflow-y:auto;"><div style="font-size:12px;color:var(--mu);">No reminders sent yet.</div></div>
+      </div>
+
+      <!-- REWARDS CONFIG -->
+      <div class="card">
+        <div class="ct" style="margin-bottom:14px;"><span class="cti">💰</span> Reward value per quiz</div>
+        <div style="font-size:12px;color:var(--mu);margin-bottom:14px;line-height:1.7;">Set a monetary reward value (e.g. ₹500) that reps earn for completing a quiz. This shows on the dashboard and in each rep's personal stats.</div>
+        <div class="fg3" style="margin-bottom:14px;">
+          <div class="field"><label>Currency symbol</label><input type="text" id="currSymbol" value="₹" maxlength="5" oninput="saveSettings()"></div>
+          <div class="field"><label>Reward per correct answer</label><input type="number" id="rewardPerQ" value="20" min="0" oninput="saveSettings()"></div>
+          <div class="field"><label>Bonus for 100% score</label><input type="number" id="bonusPerfect" value="0" min="0" oninput="saveSettings()"></div>
+        </div>
+        <div style="background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:12px 15px;font-size:12px;color:var(--mu);">
+          Example: A rep who scores 5/5 earns <strong style="color:var(--ac);" id="rewardExample">—</strong> — max 100 pts per day · 500 pts per week</div>
+        <div style="margin-top:12px;"><button class="btn bp bsm" onclick="saveSettings();showToast('Reward settings saved ✓')">Save reward settings</button></div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="card">
+        <div class="ch"><div class="ct"><span class="cti">📦</span> Product library</div><button class="btn bp bsm" onclick="showForm('addProdForm')">+ Add product</button></div>
+        <table><thead><tr><th>Product</th><th>Category</th><th></th></tr></thead><tbody id="prodBody"></tbody></table>
+        <div id="addProdForm" style="display:none;margin-top:13px;">
+          <div class="dvdr"></div>
+          <div class="fg" style="margin-bottom:10px;">
+            <div class="field"><label>Product name</label><input type="text" id="npName" placeholder="e.g. ProMax V3"></div>
+            <div class="field"><label>Category</label><input type="text" id="npCat" placeholder="e.g. Handheld devices"></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn bp bsm" onclick="addProd()">Add product</button>
+            <button class="btn bsm" onclick="hideForm('addProdForm')">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REWARDS PAGE -->
+    <div class="page" id="pg-rewards">
+      <div class="ph"><div><div class="ptitle">Rewards</div><div class="psub">Weekly standings, badges and all-time leaderboard</div></div></div>
+
+      <!-- WEEKLY LEADERBOARD -->
+      <div class="card">
+        <div class="ch">
+          <div class="ct"><span class="cti">📅</span> Weekly leaderboard <span style="font-size:11px;color:var(--mu);font-weight:400;" id="weekLabel"></span></div>
+          <div style="font-size:12px;color:var(--mu);">5 questions × 20 pts = <strong style="color:var(--ac);">100 pts/day · 500 pts/week max</strong></div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Rep</th><th>Emp ID</th><th>Region</th><th>Weekly pts</th><th>Days done</th><th>Avg score</th></tr></thead>
+          <tbody id="weeklyBody"><tr><td colspan="7" style="text-align:center;padding:22px;color:var(--mu);">Loading...</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="card"><div class="ct" style="margin-bottom:14px;"><span class="cti">🎖️</span> Badge milestones</div><div class="rwgrid" id="rewardsGrid"></div></div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:14px;"><span class="cti">📈</span> All-time standings</div>
+        <table><thead><tr><th>#</th><th>Name</th><th>Emp ID</th><th>Region</th><th>RH</th><th>Total pts</th><th>Reward earned</th><th>Quizzes</th><th>Avg</th></tr></thead>
+        <tbody id="allTimeBody"><tr><td colspan="9" style="text-align:center;padding:22px;color:var(--mu);">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="pg-settings">
+      <div class="ph"><div><div class="ptitle">Settings</div><div class="psub">Sheet connection, portal config &amp; admin credentials</div></div></div>
+      <div class="card">
+        <div class="ch"><div class="ct"><span class="cti">📊</span> Google Sheets</div><div id="sheetBadge" class="badge b-wa">Not connected</div></div>
+        <div class="field" style="margin-bottom:10px;"><label>Google Sheet URL (change anytime)</label><input type="text" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." oninput="onSheetUrlChange()"></div>
+        <div style="font-size:11px;color:var(--mu);margin-bottom:12px;">Sheet ID: <span id="detectedId" style="font-family:'DM Mono',monospace;color:var(--ac);">—</span></div>
+        <div class="field" style="margin-bottom:10px;"><label>Apps Script webhook URL</label><input type="text" id="webhookInput" placeholder="https://script.google.com/macros/s/YOUR_ID/exec" oninput="onWebhookChange()"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+          <button class="btn bp bsm" onclick="testConn()">Test connection</button>
+          <button class="btn bsm" onclick="syncFromSheet()">↻ Sync from Sheet</button>
+          <span id="connMsg" style="font-size:12px;color:var(--mu);"></span>
+        </div>
+        <div class="dvdr"></div>
+        <div style="font-size:12px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px;">Setup guide</div>
+        <div class="step-row"><div class="step-n">1</div><div class="step-txt">Open your Google Sheet → <strong>Extensions → Apps Script</strong></div></div>
+        <div class="step-row"><div class="step-n">2</div><div class="step-txt">Delete all code → paste the <strong>SalesIQ_AppsScript.js</strong> file → Save</div></div>
+        <div class="step-row"><div class="step-n">3</div><div class="step-txt"><strong>Deploy → New deployment → Web app</strong> → Execute as <span class="cpill">Me</span> → Who has access <span class="cpill">Anyone</span> → Deploy</div></div>
+        <div class="step-row"><div class="step-n">4</div><div class="step-txt">Copy URL → paste above → <strong>Test connection</strong></div></div>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:14px;"><span class="cti">⚙️</span> Portal settings</div>
+        <div class="fg" style="margin-bottom:13px;">
+          <div class="field"><label>Portal name</label><input type="text" id="portalName" value="SalesIQ" oninput="saveSettings()"></div>
+          <div class="field"><label>Organisation</label><input type="text" id="orgName" value="Field Sales Team" oninput="saveSettings()"></div>
+        </div>
+        <div class="field" style="margin-bottom:13px;"><label>Portal share link (for reminders)</label><input type="text" id="portalLink" placeholder="https://yourname.github.io/salesiq" oninput="saveSettings()"></div>
+        <button class="btn bp bsm" onclick="saveSettings();showToast('Settings saved ✓')">Save</button>
+      </div>
+      <!-- RESPONSE WINDOW -->
+      <div class="card">
+        <div class="ch">
+          <div class="ct"><span class="cti">⏰</span> Quiz response window</div>
+          <div id="windowBadge" class="badge b-gr">Enabled</div>
+        </div>
+        <div style="font-size:13px;color:var(--mu);margin-bottom:14px;line-height:1.7;">Restrict when reps can take the quiz. Outside this window, the Start button is disabled. Currently set to <strong style="color:var(--ac);">10:00 AM – 10:30 AM</strong>.</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <label style="font-size:12px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.7px;">Enable window restriction</label>
+          <label style="position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0;">
+            <input type="checkbox" id="windowEnabled" style="opacity:0;width:0;height:0;" onchange="toggleWindow(this.checked)">
+            <span id="windowToggle" style="position:absolute;cursor:pointer;inset:0;background:var(--s2);border:1px solid var(--bd);border-radius:99px;transition:.3s;"></span>
+            <span id="windowKnob" style="position:absolute;content:'';height:18px;width:18px;left:2px;bottom:2px;background:var(--mu);border-radius:50%;transition:.3s;"></span>
+          </label>
+          <span id="windowStatusLabel" style="font-size:12px;color:var(--mu);">Loading…</span>
+        </div>
+        <div id="windowFields">
+          <div class="fg" style="margin-bottom:12px;">
+            <div class="field">
+              <label>Window opens (start time)</label>
+              <input type="time" id="windowStart" value="10:00" style="background:var(--s2);border:1px solid var(--bd);color:var(--tx);font-size:13px;font-family:'DM Mono',monospace;padding:9px 12px;border-radius:var(--r);outline:none;width:100%;" onchange="saveWindowSettings()">
+            </div>
+            <div class="field">
+              <label>Window closes (end time)</label>
+              <input type="time" id="windowEnd" value="10:30" style="background:var(--s2);border:1px solid var(--bd);color:var(--tx);font-size:13px;font-family:'DM Mono',monospace;padding:9px 12px;border-radius:var(--r);outline:none;width:100%;" onchange="saveWindowSettings()">
+            </div>
+          </div>
+          <div style="background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;font-size:12px;color:var(--mu);line-height:1.8;">
+            Current server time: <strong style="color:var(--tx);font-family:'DM Mono',monospace;" id="currentTime">—</strong> &nbsp;·&nbsp;
+            Window status: <strong id="liveWindowStatus">—</strong>
+          </div>
+        </div>
+        <div style="margin-top:12px;"><button class="btn bp bsm" onclick="saveWindowSettings();showToast('Window settings saved ✓')">Save window settings</button></div>
+      </div>
+
+      <div class="card">
+        <div class="ct" style="margin-bottom:12px;"><span class="cti">🔐</span> Admin credentials</div>
+        <div style="font-size:13px;color:var(--mu);margin-bottom:13px;">Change the username and password used to log into the Admin panel.</div>
+        <div class="fg3" style="margin-bottom:12px;">
+          <div class="field"><label>Current password</label><input type="password" id="curPwd" placeholder="Current password"></div>
+          <div class="field"><label>New username</label><input type="text" id="newUser" placeholder="New username"></div>
+          <div class="field"><label>New password</label><input type="password" id="newPwd" placeholder="New password"></div>
+        </div>
+        <button class="btn bp bsm" onclick="changeAdminCreds()">Update credentials</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+</div>
+
+<!-- BULK UPLOAD MODAL -->
+<div class="modal-bg" id="bulkModal" style="display:none" onclick="if(event.target===this)g('bulkModal').style.display='none'">
+  <div class="modal" style="max-width:680px;">
+    <button class="modal-close" onclick="g('bulkModal').style.display='none'">✕</button>
+    <div class="modal-title">Bulk upload reps via Excel</div>
+    <div class="notice" style="margin-bottom:14px;">
+      <span>📋</span>
+      <span>Your Excel file must have columns: <strong style="color:var(--tx);">Name, EmployeeID, Region, RH, ZH, BusinessLeader</strong> (header row required). Download the template below.</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button class="btn bsm" onclick="downloadTemplate()">⬇ Download template</button>
+    </div>
+    <div class="upload-zone" id="dropZone" onclick="g('fileInput').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+      <div class="upload-icon">📂</div>
+      <div class="upload-title">Click to browse or drag &amp; drop your Excel file</div>
+      <div class="upload-sub">.xlsx or .xls files only</div>
+    </div>
+    <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none" onchange="handleFileSelect(event)">
+    <div id="uploadPreview" style="margin-top:13px;"></div>
+    <div id="uploadActions" style="display:none;margin-top:13px;display:none;">
+      <div style="display:flex;gap:8px;">
+        <button class="btn bp bsm" onclick="confirmBulkUpload()">✓ Import all reps</button>
+        <button class="btn bsm" onclick="clearUpload()">Clear</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT QUESTION MODAL -->
+<div class="modal-bg" id="editModal" style="display:none" onclick="if(event.target===this)closeEditModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeEditModal()">✕</button>
+    <div class="modal-title">Edit question</div>
+    <div class="field" style="margin-bottom:11px;"><label>Question text</label><input type="text" id="editQText"></div>
+    <div class="fg" style="margin-bottom:11px;">
+      <div class="field"><label>Option A</label><input type="text" id="editA"></div>
+      <div class="field"><label>Option B</label><input type="text" id="editB"></div>
+      <div class="field"><label>Option C</label><input type="text" id="editC"></div>
+      <div class="field"><label>Option D</label><input type="text" id="editD"></div>
+    </div>
+    <div class="field" style="margin-bottom:18px;max-width:180px;"><label>Correct answer</label>
+      <select class="fsel" id="editAns"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn bp bsm" onclick="saveEditQ()">Save changes</button>
+      <button class="btn bsm" onclick="closeEditModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  PERSISTENT STATE
+// ════════════════════════════════════════════════════
+const KEY = 'salesiq_v4';
+
+function defaults() {
+  return {
+    sheetId: '1YfD6KPe3a-xC26lBiYigz8Fqu84txLhVEIjC55Ukw0k',
+    sheetUrl: 'https://docs.google.com/spreadsheets/d/1YfD6KPe3a-xC26lBiYigz8Fqu84txLhVEIjC55Ukw0k/edit',
+    webhook: '',
+    portalName: 'SalesIQ',
+    orgName: 'Field Sales Team',
+    portalLink: '',
+    adminUser: 'admin',
+    adminPass: 'admin123',
+    windowEnabled: true,
+    windowStartH: 10,
+    windowStartM: 0,
+    windowEndH: 10,
+    windowEndM: 30,
+    currSymbol: '₹',
+    rewardPerQ: 20,
+    bonusPerfect: 0,
+    reps: [
+      { name:'Aisha Malik',   empId:'EMP001', region:'North', rh:'Rahul M.',  zh:'Priya S.', bl:'Ankit K.', pts:650 },
+      { name:'Carlos Reyes',  empId:'EMP002', region:'West',  rh:'Sana T.',   zh:'Dev R.',   bl:'Meera L.', pts:490 },
+      { name:'Priya Sharma',  empId:'EMP003', region:'East',  rh:'Rahul M.',  zh:'Priya S.', bl:'Ankit K.', pts:480 },
+      { name:'Tom Baxter',    empId:'EMP004', region:'South', rh:'Sana T.',   zh:'Dev R.',   bl:'Meera L.', pts:335 },
+      { name:'Sofia Herrera', empId:'EMP005', region:'East',  rh:'Rahul M.',  zh:'Priya S.', bl:'Ankit K.', pts:620 },
+    ],
+    quizzes: [
+      { id:1, name:'Product Launch Q2', active:true, inactive:false, timeLimitMins:0, rewardMultiplier:1, questions:[
+        { q:'What is the key differentiator of ProMax V3 vs competitors?', opts:['Battery life','Price','AI-assisted targeting','Screen size'], ans:2 },
+        { q:'Which segment does FlexPro 5G primarily target?',             opts:['Enterprise','SMB','Consumer','Government'],                  ans:0 },
+        { q:'Recommended retail price for the Starter Bundle?',           opts:['$199','$249','$299','$349'],                                 ans:1 },
+        { q:'Which certification does ProMax V3 carry?',                  opts:['ISO 9001','IP68','MIL-STD-810','CE Mark'],                   ans:1 },
+        { q:'How many units in a standard trade pack?',                   opts:['6','10','12','24'],                                          ans:2 },
+        { q:'What does the 24-month warranty cover?',                     opts:['Physical damage','Software bugs','Manufacturing defects','All of the above'], ans:2 },
+      ]},
+    ],
+    products: [
+      { name:'ProMax V3', cat:'Handheld devices' },
+      { name:'FlexPro 5G', cat:'Connectivity' },
+    ],
+    results: [],
+    allTime: [],
+    remindLog: [],
+    rewards: [
+      { icon:'🎯', title:'First quiz',    desc:'Complete your first quiz', thresh:20 },
+      { icon:'⭐', title:'Rising star',   desc:'Score 100 points',         thresh:100 },
+      { icon:'🔥', title:'On fire',       desc:'Score 300 points',         thresh:300 },
+      { icon:'🥈', title:'Silver seller', desc:'Score 500 points (1 week)', thresh:500 },
+      { icon:'🏆', title:'Top performer', desc:'Score 1,000 points',        thresh:1000 },
+      { icon:'🥇', title:'Gold elite',    desc:'Score 2,000 points',        thresh:2000 },
+    ],
+  };
+}
+
+let D = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    return { ...defaults(), ...saved };
+  } catch(_) { return defaults(); }
+})();
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(_) {} }
+
+// ════════════════════════════════════════════════════
+//  SESSION
+// ════════════════════════════════════════════════════
+let UI = {
+  role: null,       // 'admin' | 'rep'
+  view: 'dashboard',
+  currentRep: null,
+  editingQuiz: null,
+  bulkReps: [],
+  quizState: { idx:0, answers:[], started:false, finished:false, score:0, startTime:null, timeLeft:0, timerInterval:null },
+};
+
+// ════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════
+const AC = ['#185fa5','#1d9e75','#ba7517','#d4537e','#534ab7','#639922','#993556','#854f0b','#2d7d9a','#8b4513'];
+const ini = n => (n||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
+const avc = i => AC[i % AC.length];
+const today = () => new Date().toLocaleDateString('en-GB');
+const fmtDate = () => new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const g = id => document.getElementById(id);
+const v = id => (g(id)?.value||'').trim();
+
+let _tt;
+function showToast(msg, isErr=false, dur=2800) {
+  const t = g('toast');
+  t.textContent = msg;
+  t.className = 'toast on' + (isErr?' err':'');
+  clearTimeout(_tt);
+  _tt = setTimeout(() => t.className='toast', dur);
+}
+
+function showForm(id)  { g(id).style.display = 'block'; }
+function hideForm(id)  { g(id).style.display = 'none'; }
+
+function calcReward(score, totalQ) {
+  const perQ = Number(D.rewardPerQ) || 50;
+  const bonus = Number(D.bonusPerfect) || 0;
+  const sym = D.currSymbol || '₹';
+  const base = score * perQ;
+  const b = score === totalQ ? bonus : 0;
+  return { value: base + b, display: sym + (base + b).toLocaleString() };
+}
+
+function updateRewardExample() {
+  const perQ = Number(g('rewardPerQ')?.value) || 20;
+  const sym = v('currSymbol') || '₹';
+  const el = g('rewardExample');
+  if (el) el.textContent = sym + (5 * perQ).toLocaleString() + ' for a perfect 5/5 score (max per day)';
+}
+
+// ════════════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════════════
+function switchAuthTab(tab) {
+  g('repLoginForm').style.display  = tab==='rep'   ? 'block' : 'none';
+  g('adminLoginForm').style.display = tab==='admin' ? 'block' : 'none';
+  g('tabRep').classList.toggle('on', tab==='rep');
+  g('tabAdmin').classList.toggle('on', tab==='admin');
+}
+
+function loginRep() {
+  const val = v('repEmpId').toUpperCase();
+  g('repErr').textContent = '';
+  if (!val) { g('repErr').textContent = 'Please enter your Employee ID.'; return; }
+  const rep = D.reps.find(r => r.empId.toUpperCase() === val);
+  if (!rep) { g('repErr').textContent = 'Employee ID not found. Check with your supervisor.'; return; }
+  UI.currentRep = rep;
+  UI.role = 'rep';
+  UI.quizState = { idx:0, answers:[], started:false, finished:false, score:0, startTime:null, timeLeft:0, timerInterval:null };
+  enterApp('quiz');
+}
+
+function loginAdmin() {
+  const user = v('adminUser'), pass = v('adminPass');
+  g('adminErr').textContent = '';
+  if (!user || !pass) { g('adminErr').textContent = 'Enter username and password.'; return; }
+  if (user !== D.adminUser || pass !== D.adminPass) { g('adminErr').textContent = 'Incorrect credentials.'; return; }
+  UI.role = 'admin';
+  enterApp('dashboard');
+}
+
+function enterApp(view) {
+  g('authScreen').style.display  = 'none';
+  g('mainNav').style.display     = 'flex';
+  g('mainLayout').style.display  = 'flex';
+  renderNav(); renderSidebar();
+  goTo(view);
+}
+
+function doLogout() {
+  clearTimer();
+  UI.role = null; UI.currentRep = null;
+  g('authScreen').style.display  = 'block';
+  g('mainNav').style.display     = 'none';
+  g('mainLayout').style.display  = 'none';
+  g('repEmpId').value = '';
+  g('adminUser').value = ''; g('adminPass').value = '';
+  g('repErr').textContent = ''; g('adminErr').textContent = '';
+  switchAuthTab('rep');
+}
+
+// ════════════════════════════════════════════════════
+//  NAV / ROUTING
+// ════════════════════════════════════════════════════
+const ADMIN_TABS = ['dashboard','admin','rewards','settings'];
+const REP_TABS   = ['quiz','mystats','rewards'];
+const TAB_LBL    = { dashboard:'Dashboard', admin:'Admin', rewards:'Rewards', settings:'Settings', quiz:'Quiz', mystats:'My Stats' };
+const ADMIN_SB   = [{id:'dashboard',ico:'◈',lbl:'Dashboard'},{id:'admin',ico:'⊞',lbl:'Admin panel'},{id:'rewards',ico:'◇',lbl:'Rewards'},{id:'settings',ico:'⚙',lbl:'Settings'}];
+const REP_SB     = [{id:'quiz',ico:'◈',lbl:'Take quiz'},{id:'mystats',ico:'◉',lbl:'My stats'},{id:'rewards',ico:'◇',lbl:'Rewards'}];
+
+function renderNav() {
+  const tabs = UI.role==='admin' ? ADMIN_TABS : REP_TABS;
+  g('navTabs').innerHTML = tabs.map(t =>
+    `<button class="ntab ${UI.view===t?'on':''}" onclick="goTo('${t}')">${TAB_LBL[t]}</button>`
+  ).join('');
+
+  const nr = g('navRight');
+  if (UI.role==='rep' && UI.currentRep) {
+    const idx = D.reps.findIndex(r=>r.empId===UI.currentRep.empId);
+    nr.innerHTML = `
+      <div class="rep-chip">
+        <div class="rchip-av" style="background:${avc(idx)}">${ini(UI.currentRep.name)}</div>
+        <span style="font-size:12px;font-weight:500;padding:0 4px;">${UI.currentRep.name}</span>
+        <span style="font-size:11px;color:var(--mu);font-family:'DM Mono',monospace;">${UI.currentRep.empId}</span>
+      </div>
+      <button class="btn-out" onclick="doLogout()">Sign out</button>`;
+  } else {
+    nr.innerHTML = `
+      <button class="btn-share" onclick="copyLink()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Share rep link
+      </button>
+      <button class="btn-out" onclick="doLogout()">Sign out</button>`;
+  }
+}
+
+function renderSidebar() {
+  const items = UI.role==='admin' ? ADMIN_SB : REP_SB;
+  const td = today();
+  const pending = D.reps.filter(r=>!D.results.find(x=>x.empId===r.empId&&x.date===td)).length;
+  const aQ = D.quizzes.find(q=>q.active&&!q.inactive);
+  const repDone = UI.currentRep && D.results.find(x=>x.empId===UI.currentRep.empId&&x.date===td);
+
+  g('sidebar').innerHTML = `
+    <div class="slabel">Menu</div>
+    ${items.map(it=>`
+      <div class="sitem ${UI.view===it.id?'on':''}" onclick="goTo('${it.id}')">
+        <span class="sico">${it.ico}</span>${it.lbl}
+        ${it.id==='dashboard'&&pending>0?`<span class="sbadge">${pending}</span>`:''}
+        ${it.id==='admin'&&pending>0?`<span class="sbadge sbadge-re">${pending}</span>`:''}
+        ${it.id==='quiz'&&aQ&&!repDone?'<span class="sbadge">1</span>':''}
+      </div>`).join('')}
+    <div class="sfooter">
+      <div class="gs-row" onclick="UI.role==='admin'&&goTo('settings')">
+        <div class="gsdot ${D.webhook?'live':''}"></div>
+        <span>${D.webhook?'Sheets live':'Connect Sheet'}</span>
+      </div>
+    </div>`;
+}
+
+function goTo(view) {
+  UI.view = view;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  const pg = g('pg-'+view);
+  if (pg) pg.classList.add('on');
+  renderNav(); renderSidebar();
+  if (view==='dashboard') loadDash();
+  if (view==='quiz')      renderQuiz();
+  if (view==='mystats')   renderRepStats();
+  if (view==='admin')     renderAdmin();
+  if (view==='settings')  renderSettings();
+  if (view==='rewards')   renderRewards();
+}
+
+// ════════════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════════════
+async function loadDash() {
+  if (D.webhook) {
+    const res = await sheetGet({ action:'getResults', date:today() });
+    if (res?.results) D.results = mergeResults(D.results, res.results);
+    if (res?.allTime) D.allTime = res.allTime;
+    save();
+  }
+  renderDash();
+}
+
+function mergeResults(local, remote) {
+  // Merge remote results into local, avoiding duplicates by empId+date+quizName
+  const merged = [...local];
+  (remote||[]).forEach(r => {
+    const exists = merged.find(x=>x.empId===r.empId&&x.date===r.date&&x.quizName===r.quizName);
+    if (!exists) merged.push(r);
+    else Object.assign(exists, r); // update with latest from sheet
+  });
+  return merged;
+}
+
+function renderDash() {
+  const td = today();
+  g('dashDate').textContent = fmtDate();
+  const todayR = D.results.filter(r=>r.date===td);
+  const done = todayR.length, total = D.reps.length;
+  const pcts = todayR.map(r=>Number(r.pct)||0);
+  const avg = pcts.length ? Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length) : 0;
+  const topPct = pcts.length ? Math.max(...pcts) : 0;
+  const topR = todayR.find(r=>Number(r.pct)===topPct);
+  const totalPts = todayR.reduce((a,b)=>a+(Number(b.points)||0),0);
+  const totalReward = todayR.reduce((a,b)=>a+(Number(b.rewardVal)||0),0);
+  const aQ = D.quizzes.find(q=>q.active&&!q.inactive);
+
+  g('activeQPill').innerHTML = aQ?`<span class="badge b-ac">● ${aQ.name}</span>`:'<span class="badge b-mu">No active quiz</span>';
+  g('mComp').innerHTML = `${done}<span style="font-size:15px;color:var(--mu)">/${total}</span>`;
+  g('mCompSub').innerHTML = `<span class="mup">↑ ${total?Math.round(done/total*100):0}%</span> of team`;
+  g('mAvg').innerHTML = `${avg}<span style="font-size:15px;color:var(--mu)">%</span>`;
+  g('mAvgSub').textContent = done?`from ${done} submissions`:'no data yet';
+  g('mTop').innerHTML = `${topPct}<span style="font-size:15px;color:var(--mu)">%</span>`;
+  g('mTopSub').innerHTML = topR?`<span style="color:var(--go)">🥇</span> ${topR.repName}`:'no submissions yet';
+  g('mPts').textContent = totalPts.toLocaleString();
+  g('mReward').textContent = (D.currSymbol||'₹') + totalReward.toLocaleString();
+  g('mRewardSub').textContent = `${done} rep${done!==1?'s':''} earned`;
+
+  const sorted = [...todayR].sort((a,b)=>(Number(b.pct)||0)-(Number(a.pct)||0));
+  g('lbBody').innerHTML = sorted.length
+    ? sorted.map((r,i)=>{
+        const m = i===0?'🥇 ':i===1?'🥈 ':i===2?'🥉 ':'';
+        const bc = i===0?'b-go':i===1?'b-si':i===2?'b-br':'b-bl';
+        const bt = i===0?'Champion':i===1?'2nd place':i===2?'3rd place':'Qualified';
+        const p = Number(r.pct)||0;
+        const col = p>=90?'var(--gr)':p>=60?'var(--ac)':'var(--bl)';
+        const rep = D.reps.find(x=>x.empId===r.empId)||{};
+        return `<tr>
+          <td><div class="rn ${i<3?'rn'+(i+1):''}">${i+1}</div></td>
+          <td><div class="fl"><div class="av" style="background:${avc(i)}">${ini(r.repName)}</div><span style="font-weight:500;">${r.repName}</span></div></td>
+          <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--mu);">${r.empId||'—'}</td>
+          <td style="font-size:12px;color:var(--mu);">${r.region||rep.region||'—'}</td>
+          <td style="font-size:12px;color:var(--mu);">${rep.rh||'—'}</td>
+          <td style="font-size:12px;color:var(--mu);">${rep.zh||'—'}</td>
+          <td><div class="sbar-w"><div class="sbar"><div class="sbar-f" style="width:${p}%;background:${col}"></div></div><span class="stxt">${p}%</span></div></td>
+          <td style="font-family:'DM Mono',monospace;font-size:12px;">${r.points||0} pts</td>
+          <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--go);">${(D.currSymbol||'₹')}${(r.rewardVal||0).toLocaleString()}</td>
+          <td><span class="badge ${bc}">${m}${bt}</span></td>
+        </tr>`;
+      }).join('')
+    : `<tr><td colspan="10" style="text-align:center;color:var(--mu);padding:28px;">No submissions yet today — share the portal link!</td></tr>`;
+
+  const pending = D.reps.filter(r=>!todayR.find(x=>x.empId===r.empId));
+  g('pendCount').textContent = `${pending.length} pending`;
+  g('statusBody').innerHTML = D.reps.map((r,i)=>{
+    const res = todayR.find(x=>x.empId===r.empId);
+    return `<tr>
+      <td><div class="fl"><div class="av" style="background:${avc(i)};width:26px;height:26px;font-size:10px;">${ini(r.name)}</div><span style="font-weight:500;">${r.name}</span></div></td>
+      <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--mu);">${r.empId}</td>
+      <td style="font-size:12px;color:var(--mu);">${r.region||'—'}</td>
+      <td style="font-size:12px;color:var(--mu);">${r.rh||'—'}</td>
+      <td style="font-size:12px;color:var(--mu);">${r.zh||'—'}</td>
+      <td style="font-size:12px;color:var(--mu);">${r.bl||'—'}</td>
+      <td>${res?'<span class="badge b-gr">✓ Done</span>':'<span class="badge b-wa">Pending</span>'}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;">${res?res.pct+'%':'—'}</td>
+      <td style="font-size:12px;color:var(--mu);">${res?.timeTaken||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════
+//  QUIZ + TIMER
+// ════════════════════════════════════════════════════
+function clearTimer() {
+  if (UI.quizState.timerInterval) { clearInterval(UI.quizState.timerInterval); UI.quizState.timerInterval = null; }
+}
+
+function renderQuiz() {
+  if (!UI.currentRep && UI.role==='rep') { doLogout(); return; }
+  const aQ = D.quizzes.find(q=>q.active&&!q.inactive);
+  const c = g('quizContainer');
+  if (!aQ) {
+    c.innerHTML = `<div class="qstart" style="text-align:center;padding:52px 40px;">
+      <div style="font-size:44px;margin-bottom:14px;">📋</div>
+      <div class="qstitle">No active quiz</div>
+      <p style="font-size:14px;color:var(--mu);margin-top:8px;">Your supervisor hasn't published a quiz yet.</p>
+    </div>`; return;
+  }
+  const already = UI.currentRep && D.results.find(x=>x.empId===UI.currentRep.empId&&x.date===today()&&x.quizName===aQ.name);
+  if (already) {
+    const rw = calcReward(already.score, already.totalQ);
+    c.innerHTML = `<div class="qstart" style="text-align:center;padding:48px 40px;">
+      <div style="font-size:44px;margin-bottom:12px;">✅</div>
+      <div class="qstitle">Already completed!</div>
+      <div style="font-size:14px;color:var(--mu);margin-bottom:16px;margin-top:8px;">You scored <strong style="color:var(--ac);">${already.pct}%</strong> on <strong>${aQ.name}</strong> today.</div>
+      <div class="ptspill">${already.points} points earned</div><br>
+      <div class="rwpill">💰 ${rw.display} reward earned</div>
+      <div style="margin-top:18px;"><button class="btn bsm" onclick="goTo('mystats')">View my stats →</button></div>
+    </div>`; return;
+  }
+  const q = UI.quizState;
+  if (!q.started && !q.finished) {
+    const hasTimer = Number(aQ.timeLimitMins) > 0;
+    const ws = getWindowStatus();
+    const btnDisabled = !ws.open ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : '';
+    const windowHtml = D.windowEnabled
+      ? `<div class="qpill" style="color:${ws.color};border-color:${ws.color}33;">
+          <span style="font-size:10px;">●</span> <strong style="color:${ws.color};">${ws.label}</strong>
+        </div>
+        <div class="qpill"><strong>${fmtWindow(D.windowStartH,D.windowStartM)}</strong> – <strong>${fmtWindow(D.windowEndH,D.windowEndM)}</strong> window</div>`
+      : '';
+    c.innerHTML = `<div class="qstart" style="text-align:center;padding:48px 40px;">
+      <div style="font-size:48px;margin-bottom:14px;">🎯</div>
+      <div class="qstitle">${aQ.name}</div>
+      <div class="qpills">
+        <div class="qpill"><strong>${aQ.questions.length}</strong> questions</div>
+        <div class="qpill">Up to <strong>${aQ.questions.length*20} pts</strong></div>
+        ${hasTimer?`<div class="qpill" style="color:var(--or);border-color:rgba(255,159,67,0.3);">⏱ <strong>${aQ.timeLimitMins} min</strong> limit</div>`:''}
+        <div class="qpill">💰 Up to <strong>${calcReward(aQ.questions.length, aQ.questions.length).display}</strong></div>
+        ${windowHtml}
+      </div>
+      ${!ws.open
+        ? `<div style="background:rgba(255,94,94,0.1);border:1px solid rgba(255,94,94,0.25);border-radius:var(--r);padding:12px 18px;font-size:13px;color:var(--re);margin-bottom:20px;">${ws.label}</div>`
+        : ''}
+      <button class="btn-start" onclick="startQuiz()" ${btnDisabled}>Start quiz →</button>
+    </div>`; return;
+  }
+  if (q.finished) {
+    clearTimer();
+    const pct = Math.round((q.score/aQ.questions.length)*100);
+    const pts = q.score*20;
+    const rw = calcReward(q.score, aQ.questions.length);
+    const msg = pct>=80?'Excellent work! 🎉':pct>=60?'Good effort! ⭐':'Keep practising! 💪';
+    const stars = Math.max(1,Math.ceil(pct/20));
+    c.innerHTML = `<div class="rcard">
+      <div class="sring"><span class="sbig">${pct}%</span><span class="sof">${q.score}/${aQ.questions.length}</span></div>
+      <div style="font-size:20px;font-weight:700;letter-spacing:-.3px;margin-bottom:4px;">${msg}</div>
+      <div class="stars">${'<span class="ston">★</span>'.repeat(stars)}${'<span class="stof">★</span>'.repeat(5-stars)}</div>
+      <div class="ptspill">${pts} points earned</div>
+      <div class="rwpill">💰 ${rw.display} reward earned</div>
+      <div class="syncnote" id="syncNote"><span style="color:var(--mu)">○</span> Syncing...</div>
+      <div style="margin-top:16px;"><button class="btn bsm" onclick="goTo('mystats')">View my stats →</button></div>
+    </div>`;
+    pushResult(aQ, q.score, pts, rw.value); return;
+  }
+  // Active question
+  const qi = q.idx;
+  const question = aQ.questions[qi];
+  const answered = q.answers[qi] !== undefined;
+  const hasTimer = Number(aQ.timeLimitMins) > 0;
+  let timerHtml = '';
+  if (hasTimer) {
+    const total = Number(aQ.timeLimitMins)*60;
+    const pct2 = Math.max(0, (q.timeLeft/total)*100);
+    const col = q.timeLeft < 30 ? 'var(--re)' : q.timeLeft < 60 ? 'var(--or)' : 'var(--gr)';
+    const mm = Math.floor(q.timeLeft/60), ss = q.timeLeft%60;
+    timerHtml = `
+      <div class="timer-txt" style="color:${q.timeLeft<30?'var(--re)':'var(--mu)'};">⏱ ${mm}:${ss.toString().padStart(2,'0')} remaining</div>
+      <div class="timer-bar"><div class="timer-fill" style="width:${pct2}%;background:${col}"></div></div>`;
+  }
+  c.innerHTML = `<div class="qcard">
+    <div class="qmeta"><span>Q ${qi+1} / ${aQ.questions.length}</span><span>${aQ.name}</span></div>
+    ${timerHtml}
+    <div class="pbar"><div class="pbar-f" style="width:${((qi+1)/aQ.questions.length)*100}%"></div></div>
+    <div class="qqtext">${question.q}</div>
+    <div>${question.opts.map((o,i)=>{
+      // Only show selection highlight — never reveal correct/wrong answer
+      let cls='qopt';
+      if(answered && i===q.answers[qi]) cls+=' sel';
+      const disabled = answered ? 'disabled style="pointer-events:none;opacity:'+(i===q.answers[qi]?'1':'0.45')+'"' : '';
+      return `<button class="${cls}" onclick="selectAns(${i})" ${disabled}>
+        <div class="oletter">${String.fromCharCode(65+i)}</div><span>${o}</span>
+      </button>`;
+    }).join('')}</div>
+    ${answered?`<div class="qfoot"><button class="btn-next" onclick="nextQ()">${qi<aQ.questions.length-1?'Next question →':'See results →'}</button></div>`:''}
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+//  RESPONSE WINDOW (10:00 AM – 10:30 AM)
+// ════════════════════════════════════════════════════
+function isWithinWindow() {
+  // Admin can override the window — check D.windowEnabled
+  if (!D.windowEnabled) return { allowed: true, msg: '' };
+  const now  = new Date();
+  const hh   = now.getHours();
+  const mm   = now.getMinutes();
+  const tot  = hh * 60 + mm;
+  const wStart = D.windowStartH * 60 + D.windowStartM;  // default 10*60+0 = 600
+  const wEnd   = D.windowEndH   * 60 + D.windowEndM;    // default 10*60+30 = 630
+  if (tot < wStart) {
+    const openIn = wStart - tot;
+    return { allowed: false, msg: `Quiz opens at ${fmtWindow(D.windowStartH, D.windowStartM)}. Opens in ${openIn} min.` };
+  }
+  if (tot >= wEnd) {
+    return { allowed: false, msg: `Today's quiz window (${fmtWindow(D.windowStartH,D.windowStartM)}–${fmtWindow(D.windowEndH,D.windowEndM)}) has closed. See you tomorrow!` };
+  }
+  const remaining = wEnd - tot;
+  return { allowed: true, msg: '', remaining };
+}
+
+function fmtWindow(h, m) {
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const hh   = h > 12 ? h - 12 : h === 0 ? 12 : h;
+  return `${hh}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+
+function getWindowStatus() {
+  if (!D.windowEnabled) return { label: 'Always open', color: 'var(--gr)', open: true };
+  const w = isWithinWindow();
+  if (w.allowed) return { label: `Open · closes in ${w.remaining} min`, color: 'var(--gr)', open: true };
+  const now = new Date();
+  const tot = now.getHours()*60+now.getMinutes();
+  const wStart = D.windowStartH*60+D.windowStartM;
+  if (tot < wStart) return { label: `Opens at ${fmtWindow(D.windowStartH,D.windowStartM)}`, color: 'var(--or)', open: false };
+  return { label: `Closed for today`, color: 'var(--re)', open: false };
+}
+
+function startQuiz() {
+  // Check response window before allowing start
+  const windowCheck = isWithinWindow();
+  if (!windowCheck.allowed) {
+    showToast(windowCheck.msg, true, 4000);
+    return;
+  }
+  const aQ = D.quizzes.find(q=>q.active&&!q.inactive);
+  const timeLimitSecs = Number(aQ?.timeLimitMins||0)*60;
+  UI.quizState = { idx:0, answers:[], started:true, finished:false, score:0, startTime:Date.now(), timeLeft:timeLimitSecs, timerInterval:null };
+  if (timeLimitSecs > 0) {
+    UI.quizState.timerInterval = setInterval(() => {
+      UI.quizState.timeLeft--;
+      if (UI.quizState.timeLeft <= 0) {
+        clearTimer();
+        UI.quizState.finished = true;
+        showToast('⏱ Time\'s up! Quiz submitted.');
+      }
+      renderQuiz();
+    }, 1000);
+  }
+  renderQuiz();
+}
+
+function selectAns(i) {
+  if (UI.quizState.answers[UI.quizState.idx]!==undefined) return;
+  UI.quizState.answers[UI.quizState.idx]=i;
+  const aQ=D.quizzes.find(q=>q.active&&!q.inactive);
+  if(i===aQ.questions[UI.quizState.idx].ans) UI.quizState.score++;
+  renderQuiz();
+}
+
+function nextQ() {
+  const aQ=D.quizzes.find(q=>q.active&&!q.inactive);
+  if(UI.quizState.idx<aQ.questions.length-1){UI.quizState.idx++;renderQuiz();}
+  else{clearTimer();UI.quizState.finished=true;renderQuiz();}
+}
+
+async function pushResult(aQ, score, pts, rewardVal) {
+  const elapsed = UI.quizState.startTime?Math.round((Date.now()-UI.quizState.startTime)/1000):0;
+  const timeTaken = `${Math.floor(elapsed/60)}m ${elapsed%60}s`;
+  const pct = Math.round((score/aQ.questions.length)*100);
+  // Points: 20 per correct answer (5 questions = max 100 pts/day, 500 pts/week)
+  const rep = UI.currentRep;
+  const record = { date:today(), repName:rep.name, empId:rep.empId, region:rep.region||'', rh:rep.rh||'', zh:rep.zh||'', bl:rep.bl||'', quizName:aQ.name, score, totalQ:aQ.questions.length, pct, points:pts, rewardVal, timeTaken };
+  D.results = mergeResults(D.results, [record]);
+  // Update allTime
+  const at = D.allTime.find(r=>r.empId===rep.empId);
+  if (at) { at.pts=(at.pts||0)+pts; at.rewardTotal=(at.rewardTotal||0)+rewardVal; at.quizzes=(at.quizzes||0)+1; at.avgScore=Math.round(((at.avgScore||0)*(at.quizzes-1)+pct)/at.quizzes); }
+  else D.allTime.push({name:rep.name,empId:rep.empId,region:rep.region||'',rh:rep.rh||'',pts,rewardTotal:rewardVal,quizzes:1,avgScore:pct});
+  const lr=D.reps.find(r=>r.empId===rep.empId);
+  if(lr) lr.pts=(lr.pts||0)+pts;
+  save();
+  const note=g('syncNote');
+  if(D.webhook){
+    const res=await sheetPost({action:'submitResult',...record});
+    if(note) note.innerHTML=res?.status==='ok'?'<span style="color:var(--gr)">●</span> Saved to Google Sheets ✓':'<span style="color:var(--mu)">●</span> Saved locally (Sheet sync failed)';
+  } else if(note) note.innerHTML='<span style="color:var(--mu)">●</span> Saved locally (connect Sheet in Settings)';
+}
+
+// ════════════════════════════════════════════════════
+//  REP STATS
+// ════════════════════════════════════════════════════
+function renderRepStats() {
+  if(!UI.currentRep){doLogout();return;}
+  const rep=UI.currentRep;
+  const myR=D.results.filter(r=>r.empId===rep.empId);
+  const at=D.allTime.find(r=>r.empId===rep.empId);
+  const myPts=at?.pts||D.reps.find(r=>r.empId===rep.empId)?.pts||0;
+  const myReward=at?.rewardTotal||myR.reduce((a,b)=>a+(Number(b.rewardVal)||0),0);
+  const myAvg=myR.length?Math.round(myR.reduce((a,b)=>a+(Number(b.pct)||0),0)/myR.length):0;
+  const sorted=[...D.allTime].sort((a,b)=>b.pts-a.pts);
+  const rank=sorted.findIndex(r=>r.empId===rep.empId)+1||'—';
+  const sym=D.currSymbol||'₹';
+
+  g('rdTitle').textContent='Hi, '+rep.name.split(' ')[0]+'! 👋';
+
+  // Reward banner
+  g('rewardBanner').innerHTML=`<div class="reward-banner">
+    <div class="rb-ico">💰</div>
+    <div>
+      <div class="rb-pts">${sym}${myReward.toLocaleString()}</div>
+      <div class="rb-label">Total reward earned</div>
+      <div class="rb-val">${myPts.toLocaleString()} points · ${myR.length} quiz${myR.length!==1?'zes':''} completed · Rank #${rank}</div>
+    </div>
+  </div>`;
+
+  g('rdPts').textContent=myPts.toLocaleString();
+  g('rdReward').textContent=sym+myReward.toLocaleString();
+  g('rdQ').textContent=myR.length;
+  g('rdRank').innerHTML=rank==='—'?'—':'#'+rank+'<span style="font-size:15px;color:var(--mu)"> / '+Math.max(D.allTime.length,1)+'</span>';
+
+  g('rdHist').innerHTML=myR.length
+    ?[...myR].sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<tr>
+        <td style="font-size:12px;color:var(--mu);font-family:'DM Mono',monospace;">${r.date}</td>
+        <td style="font-weight:500;">${r.quizName}</td>
+        <td><div class="sbar-w"><div class="sbar"><div class="sbar-f" style="width:${r.pct}%;background:${r.pct>=80?'var(--gr)':r.pct>=60?'var(--ac)':'var(--bl)'}"></div></div><span class="stxt">${r.pct}%</span></div></td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px;">${r.points} pts</td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--go);">${sym}${(r.rewardVal||0).toLocaleString()}</td>
+      </tr>`).join('')
+    :`<tr><td colspan="5" style="text-align:center;color:var(--mu);padding:22px;">No history yet — take your first quiz!</td></tr>`;
+}
+
+// ════════════════════════════════════════════════════
+//  ADMIN — QUIZ MANAGEMENT
+// ════════════════════════════════════════════════════
+function renderAdmin() {
+  // Quiz chips
+  g('quizChips').innerHTML = D.quizzes.map(q=>{
+    let cls='chip';
+    if(UI.editingQuiz===q.id) cls+=' on';
+    else if(q.inactive) cls+=' off';
+    else if(q.active) cls+=' live';
+    const label = q.inactive?'⊘ ':q.active?'● ':'';
+    return `<div class="${cls}" onclick="editQuiz(${q.id})">${label}${q.name}</div>`;
+  }).join('');
+
+  if(UI.editingQuiz){
+    const quiz=D.quizzes.find(q=>q.id===UI.editingQuiz);
+    const tl=Number(quiz.timeLimitMins)||0;
+    g('quizEditor').innerHTML=`
+      <div class="fg" style="margin-bottom:13px;">
+        <div class="field"><label>Quiz name</label><input type="text" id="qzName" value="${quiz.name}" oninput="renameQuiz(this.value)"></div>
+        <div class="field" style="flex-direction:row;align-items:flex-end;gap:7px;flex-wrap:wrap;">
+          <button class="btn bsm ${quiz.active&&!quiz.inactive?'bp':''}" onclick="setActive(${quiz.id})">${quiz.active&&!quiz.inactive?'✓ Active':'Set active'}</button>
+          <button class="btn bsm ${quiz.inactive?'bor':''}" onclick="toggleInactive(${quiz.id})">${quiz.inactive?'↺ Reactivate':'⊘ Deactivate'}</button>
+          <button class="btn bd_ bsm" onclick="delQuiz(${quiz.id})">Delete</button>
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:13px;">
+        <div class="field">
+          <label>Time limit (0 = no limit)</label>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input type="range" id="timeLimitSlider" min="0" max="60" step="5" value="${tl}" style="flex:1;" oninput="updateTimeLimit(this.value)">
+            <span id="timeLimitVal" style="font-family:'DM Mono',monospace;font-size:13px;min-width:60px;color:var(--ac);">${tl===0?'No limit':tl+' min'}</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Reward multiplier</label>
+          <select class="fsel" id="rewardMult" onchange="updateRewardMult(this.value)">
+            <option value="1" ${quiz.rewardMultiplier==1?'selected':''}>1× standard</option>
+            <option value="1.5" ${quiz.rewardMultiplier==1.5?'selected':''}>1.5× bonus</option>
+            <option value="2" ${quiz.rewardMultiplier==2?'selected':''}>2× double</option>
+            <option value="3" ${quiz.rewardMultiplier==3?'selected':''}>3× triple</option>
+          </select>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;">Questions (${quiz.questions.length})</div>
+      ${quiz.questions.length===0?'<div style="font-size:12px;color:var(--mu);padding:6px 0 10px;">No questions yet.</div>':''}
+      ${quiz.questions.map((q2,i)=>`<div class="qblock">
+        <div class="qbh">
+          <div class="qbt">Q${i+1}. ${q2.q}</div>
+          <div style="display:flex;gap:5px;flex-shrink:0;">
+            <button class="btn bsm bxs" onclick="openEditModal(${quiz.id},${i})">✏️ Edit</button>
+            <button class="btn bd_ bsm bxs" onclick="removeQ(${quiz.id},${i})">✕</button>
+          </div>
+        </div>
+        <div class="qog">${q2.opts.map((o,oi)=>`<div class="qop ${oi===q2.ans?'cor':''}">${String.fromCharCode(65+oi)}. ${o}</div>`).join('')}</div>
+      </div>`).join('')}
+      <div class="qadd">
+        <div class="qadd-title">Add a question</div>
+        <div class="field" style="margin-bottom:10px;"><label>Question text</label><input type="text" id="nqText" placeholder="Type your question..."></div>
+        <div class="fg4" style="margin-bottom:10px;">
+          <div class="field"><label>Option A</label><input type="text" id="nqA"></div>
+          <div class="field"><label>Option B</label><input type="text" id="nqB"></div>
+          <div class="field"><label>Option C</label><input type="text" id="nqC"></div>
+          <div class="field"><label>Option D</label><input type="text" id="nqD"></div>
+        </div>
+        <div class="field" style="margin-bottom:12px;max-width:180px;"><label>Correct answer</label>
+          <select class="fsel" id="nqAns"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+        </div>
+        <button class="btn bp bsm" onclick="addQ(${quiz.id})">Add question</button>
+      </div>`;
+  } else {
+    g('quizEditor').innerHTML='<div style="font-size:13px;color:var(--mu);">Select a quiz above to edit, or create a new one.</div>';
+  }
+
+  // Reps
+  g('repCountLabel').textContent = `(${D.reps.length} total)`;
+  g('repBody').innerHTML = D.reps.map((r,i)=>`<tr>
+    <td><div class="fl"><div class="av" style="background:${avc(i)}">${ini(r.name)}</div><span style="font-weight:500;">${r.name}</span></div></td>
+    <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ac);">${r.empId}</td>
+    <td style="font-size:12px;color:var(--mu);">${r.region||'—'}</td>
+    <td style="font-size:12px;color:var(--mu);">${r.rh||'—'}</td>
+    <td style="font-size:12px;color:var(--mu);">${r.zh||'—'}</td>
+    <td style="font-size:12px;color:var(--mu);">${r.bl||'—'}</td>
+    <td style="font-family:'DM Mono',monospace;font-size:11px;">${(r.pts||0).toLocaleString()}</td>
+    <td><button class="btn bd_ bsm bxs" onclick="delRep(${i})">Remove</button></td>
+  </tr>`).join('');
+
+  // Products
+  g('prodBody').innerHTML = D.products.map((p,i)=>`<tr>
+    <td style="font-weight:500;">${p.name}</td>
+    <td><span class="badge b-bl">${p.cat}</span></td>
+    <td><button class="btn bd_ bsm bxs" onclick="delProd(${i})">Remove</button></td>
+  </tr>`).join('');
+
+  // Reminders
+  renderReminders();
+  updateRewardExample();
+}
+
+// Quiz helpers
+function editQuiz(id){UI.editingQuiz=UI.editingQuiz===id?null:id;renderAdmin();}
+function renameQuiz(v2){const q=D.quizzes.find(q=>q.id===UI.editingQuiz);if(q)q.name=v2;save();}
+function setActive(id){
+  if(D.quizzes.find(q=>q.id===id)?.inactive){showToast('Reactivate this quiz first',true);return;}
+  D.quizzes.forEach(q=>q.active=false);
+  D.quizzes.find(q=>q.id===id).active=true;
+  save();renderAdmin();showToast('Quiz set as active ✓');pushDataToSheet();
+}
+function toggleInactive(id){
+  const q=D.quizzes.find(q=>q.id===id);
+  q.inactive=!q.inactive;
+  if(q.inactive&&q.active) q.active=false;
+  save();renderAdmin();showToast(q.inactive?'Quiz deactivated':'Quiz reactivated ✓');pushDataToSheet();
+}
+function delQuiz(id){if(!confirm('Delete this quiz?'))return;D.quizzes=D.quizzes.filter(q=>q.id!==id);UI.editingQuiz=null;save();renderAdmin();}
+function newQuiz(){const id=Date.now();D.quizzes.push({id,name:'New quiz',active:false,inactive:false,timeLimitMins:0,rewardMultiplier:1,questions:[]});UI.editingQuiz=id;save();renderAdmin();}
+function updateTimeLimit(val){const q=D.quizzes.find(q=>q.id===UI.editingQuiz);if(q)q.timeLimitMins=Number(val);save();const el=g('timeLimitVal');if(el)el.textContent=Number(val)===0?'No limit':val+' min';}
+function updateRewardMult(val){const q=D.quizzes.find(q=>q.id===UI.editingQuiz);if(q)q.rewardMultiplier=Number(val);save();}
+function removeQ(qid,i){D.quizzes.find(q=>q.id===qid).questions.splice(i,1);save();renderAdmin();}
+function addQ(qid){
+  const quiz=D.quizzes.find(q=>q.id===qid);
+  const qText=v('nqText');const opts=[v('nqA'),v('nqB'),v('nqC'),v('nqD')];
+  if(!qText||opts.some(o=>!o)){showToast('Fill in all fields',true);return;}
+  quiz.questions.push({q:qText,opts,ans:parseInt(v('nqAns')||'0')});
+  save();showToast('Question added ✓');renderAdmin();pushDataToSheet();
+}
+
+// Edit question modal
+function openEditModal(qid,qi){
+  const q2=D.quizzes.find(q=>q.id===qid).questions[qi];
+  g('editQText').value=q2.q;g('editA').value=q2.opts[0];g('editB').value=q2.opts[1];g('editC').value=q2.opts[2];g('editD').value=q2.opts[3];g('editAns').value=q2.ans;
+  g('editModal').style.display='flex';g('editModal')._qid=qid;g('editModal')._qi=qi;
+}
+function saveEditQ(){
+  const modal=g('editModal');const qid=modal._qid,qi=modal._qi;
+  const quiz=D.quizzes.find(q=>q.id===qid);
+  const qText=v('editQText');const opts=[v('editA'),v('editB'),v('editC'),v('editD')];
+  if(!qText||opts.some(o=>!o)){showToast('Fill in all fields',true);return;}
+  quiz.questions[qi]={q:qText,opts,ans:parseInt(g('editAns').value)};
+  save();closeEditModal();renderAdmin();showToast('Question updated ✓');pushDataToSheet();
+}
+function closeEditModal(){g('editModal').style.display='none';}
+
+// Rep CRUD
+function addRep(){
+  const name=v('nrName'),empId=v('nrEmpId').toUpperCase(),region=v('nrRegion'),rh=v('nrRH'),zh=v('nrZH'),bl=v('nrBL');
+  if(!name||!empId){showToast('Name and Employee ID are required',true);return;}
+  if(D.reps.find(r=>r.empId===empId)){showToast('Employee ID already exists',true);return;}
+  D.reps.push({name,empId,region,rh,zh,bl,pts:0});
+  hideForm('addRepForm');['nrName','nrEmpId','nrRegion','nrRH','nrZH','nrBL'].forEach(id=>g(id).value='');
+  save();renderAdmin();showToast('Rep added — they can log in with '+empId+' ✓');pushDataToSheet();
+}
+function delRep(i){if(!confirm('Remove this rep?'))return;D.reps.splice(i,1);save();renderAdmin();pushDataToSheet();}
+
+// Product CRUD
+function addProd(){
+  const name=v('npName'),cat=v('npCat');
+  if(!name||!cat){showToast('Fill in both fields',true);return;}
+  D.products.push({name,cat});hideForm('addProdForm');g('npName').value='';g('npCat').value='';
+  save();renderAdmin();
+}
+function delProd(i){D.products.splice(i,1);save();renderAdmin();}
+
+// ════════════════════════════════════════════════════
+//  BULK UPLOAD
+// ════════════════════════════════════════════════════
+function openBulkUpload(){g('bulkModal').style.display='flex';g('uploadPreview').innerHTML='';g('uploadActions').style.display='none';UI.bulkReps=[];}
+
+function downloadTemplate(){
+  const ws=XLSX.utils.aoa_to_sheet([['Name','EmployeeID','Region','RH','ZH','BusinessLeader'],['Aisha Malik','EMP010','North','Rahul M.','Priya S.','Ankit K.']]);
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Reps');
+  XLSX.writeFile(wb,'SalesIQ_Reps_Template.xlsx');
+}
+
+function handleDrop(e){
+  e.preventDefault();g('dropZone').classList.remove('drag');
+  const file=e.dataTransfer.files[0];if(file)parseExcel(file);
+}
+function handleFileSelect(e){const file=e.target.files[0];if(file)parseExcel(file);}
+
+function parseExcel(file){
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const wb=XLSX.read(ev.target.result,{type:'binary'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+      if(!rows.length){showToast('No data found in file',true);return;}
+      // Map columns flexibly
+      UI.bulkReps=rows.map(r=>({
+        name:       String(r.Name||r.name||r.NAME||'').trim(),
+        empId:      String(r.EmployeeID||r.employeeid||r.EmpID||r.empId||r.EMP_ID||r['Employee ID']||'').trim().toUpperCase(),
+        region:     String(r.Region||r.region||r.REGION||'').trim(),
+        rh:         String(r.RH||r.rh||r['Regional Head']||'').trim(),
+        zh:         String(r.ZH||r.zh||r['Zonal Head']||'').trim(),
+        bl:         String(r.BusinessLeader||r.businessleader||r.BL||r['Business Leader']||'').trim(),
+        pts:0
+      })).filter(r=>r.name&&r.empId);
+
+      if(!UI.bulkReps.length){showToast('No valid rows found. Check your column names.',true);return;}
+
+      // Preview table
+      const existing=UI.bulkReps.filter(r=>D.reps.find(x=>x.empId===r.empId));
+      g('uploadPreview').innerHTML=`
+        <div style="font-size:12px;color:var(--mu);margin-bottom:8px;">${UI.bulkReps.length} reps found · ${existing.length} already exist (will be skipped)</div>
+        <div class="upload-preview"><table>
+          <thead><tr><th>Name</th><th>Emp ID</th><th>Region</th><th>RH</th><th>ZH</th><th>BL</th><th>Status</th></tr></thead>
+          <tbody>${UI.bulkReps.map(r=>{
+            const dup=D.reps.find(x=>x.empId===r.empId);
+            return `<tr><td>${r.name}</td><td style="font-family:'DM Mono',monospace;color:var(--ac);">${r.empId}</td><td>${r.region}</td><td>${r.rh}</td><td>${r.zh}</td><td>${r.bl}</td><td>${dup?'<span style="color:var(--or);">Skip</span>':'<span style="color:var(--gr);">New</span>'}</td></tr>`;
+          }).join('')}</tbody>
+        </table></div>`;
+      g('uploadActions').style.display='block';
+    }catch(ex){showToast('Error reading file: '+ex.message,true);}
+  };
+  reader.readAsBinaryString(file);
+}
+
+function confirmBulkUpload(){
+  let added=0;
+  UI.bulkReps.forEach(r=>{
+    if(!D.reps.find(x=>x.empId===r.empId)){D.reps.push(r);added++;}
+  });
+  save();g('bulkModal').style.display='none';renderAdmin();
+  showToast(`✓ ${added} reps imported successfully`);pushDataToSheet();
+}
+function clearUpload(){g('uploadPreview').innerHTML='';g('uploadActions').style.display='none';g('fileInput').value='';UI.bulkReps=[];}
+
+// ════════════════════════════════════════════════════
+//  REMINDERS
+// ════════════════════════════════════════════════════
+function updatePreview(){
+  const aQ=D.quizzes.find(q=>q.active&&!q.inactive);
+  const custom=v('customMsg');
+  const link=D.portalLink||window.location.href;
+  const msg=custom||`Hi [Name], please complete today's quiz "${aQ?.name||'—'}" on ${D.portalName}. Log in at ${link} using your Employee ID. — ${D.portalName}`;
+  const el=g('remindPreview');if(el)el.textContent=msg;
+}
+
+function buildMsg(rep){
+  const aQ=D.quizzes.find(q=>q.active&&!q.inactive);
+  const custom=v('customMsg');
+  const link=D.portalLink||window.location.href;
+  const tmpl=custom||`Hi [Name], please complete today's quiz "[QuizName]" on ${D.portalName}. Log in at [portal link] using your Employee ID ([EmpID]). — ${D.portalName}`;
+  return tmpl.replace('[Name]',rep.name).replace('[EmpID]',rep.empId).replace('[QuizName]',aQ?.name||'—').replace('[portal link]',link);
+}
+
+function renderReminders(){
+  updatePreview();
+  const td=today();
+  const pending=D.reps.filter(r=>!D.results.find(x=>x.empId===r.empId&&x.date===td));
+  const prl=g('pendRepList');
+  if(!prl)return;
+  prl.innerHTML=pending.length
+    ?pending.map((r,i)=>`<div class="remind-row">
+        <div class="fl"><div class="av" style="background:${avc(i)};width:26px;height:26px;font-size:10px;">${ini(r.name)}</div>
+          <div><div style="font-weight:500;font-size:13px;">${r.name}</div><div style="font-size:11px;color:var(--mu);font-family:'DM Mono',monospace;">${r.empId} · ${r.region||'—'}</div></div>
+        </div>
+        <div style="display:flex;gap:7px;align-items:center;">
+          <span class="badge b-wa">Pending</span>
+          <button class="btn bor bsm bxs" onclick="sendReminder('${r.empId}')">🔔 Remind</button>
+        </div>
+      </div>`).join('')
+    :'<div style="font-size:13px;color:var(--gr);padding:8px 0;">🎉 All reps completed today\'s quiz!</div>';
+
+  const rl=g('remindLog');
+  rl.innerHTML=D.remindLog.length
+    ?[...D.remindLog].reverse().slice(0,20).map(l=>`<div class="rlog-item"><span>🔔</span><span style="font-weight:500;">${l.repName}</span><span style="color:var(--mu);font-size:11px;">${l.empId}</span><span style="color:var(--mu);">${l.quizName}</span><span style="margin-left:auto;color:var(--mu);font-size:11px;">${l.time}</span></div>`).join('')
+    :'<div style="font-size:12px;color:var(--mu);">No reminders sent yet.</div>';
+}
+
+function sendReminder(empId){
+  const rep=D.reps.find(r=>r.empId===empId);if(!rep)return;
+  const aQ=D.quizzes.find(q=>q.active&&!q.inactive);
+  const msg=buildMsg(rep);
+  navigator.clipboard?.writeText(msg);
+  D.remindLog.push({time:new Date().toLocaleTimeString(),empId:rep.empId,repName:rep.name,quizName:aQ?.name||'—',msg});
+  save();renderReminders();showToast(`Reminder for ${rep.name} copied to clipboard 📋`);
+}
+
+function sendAllReminders(){
+  const td=today();
+  const pending=D.reps.filter(r=>!D.results.find(x=>x.empId===r.empId&&x.date===td));
+  if(!pending.length){showToast('All reps are done! 🎉');return;}
+  const aQ=D.quizzes.find(q=>q.active&&!q.inactive);
+  const msgs=pending.map(rep=>{
+    const msg=buildMsg(rep);
+    D.remindLog.push({time:new Date().toLocaleTimeString(),empId:rep.empId,repName:rep.name,quizName:aQ?.name||'—',msg});
+    return `--- ${rep.name} (${rep.empId}) ---\n${msg}`;
+  }).join('\n\n');
+  navigator.clipboard?.writeText(msgs);
+  save();renderReminders();showToast(`${pending.length} reminder messages copied to clipboard 📋`);
+}
+
+function copyAllMsgs(){
+  const td=today();
+  const pending=D.reps.filter(r=>!D.results.find(x=>x.empId===r.empId&&x.date===td));
+  if(!pending.length){showToast('No pending reps');return;}
+  navigator.clipboard?.writeText(pending.map(r=>buildMsg(r)).join('\n\n'));
+  showToast('All messages copied to clipboard 📋');
+}
+
+// ════════════════════════════════════════════════════
+//  RESPONSE WINDOW SETTINGS
+// ════════════════════════════════════════════════════
+function renderWindowSettings() {
+  const we = g('windowEnabled');
+  const wt = g('windowToggle');
+  const wk = g('windowKnob');
+  const ws = g('windowStatusLabel');
+  const wf = g('windowFields');
+  const wb = g('windowBadge');
+
+  if (!we) return;
+
+  // Set checkbox state
+  we.checked = !!D.windowEnabled;
+
+  // Style toggle
+  if (D.windowEnabled) {
+    if (wt) { wt.style.background='var(--acd)'; wt.style.borderColor='rgba(200,255,0,0.3)'; }
+    if (wk) { wk.style.background='var(--ac)'; wk.style.transform='translateX(20px)'; }
+    if (wf) wf.style.display='block';
+    if (wb) { wb.className='badge b-gr'; wb.textContent='Enabled'; }
+  } else {
+    if (wt) { wt.style.background='var(--s2)'; wt.style.borderColor='var(--bd)'; }
+    if (wk) { wk.style.background='var(--mu)'; wk.style.transform='translateX(0)'; }
+    if (wf) wf.style.display='none';
+    if (wb) { wb.className='badge b-mu'; wb.textContent='Disabled'; }
+  }
+
+  // Set time inputs
+  const sh = String(D.windowStartH).padStart(2,'0');
+  const sm = String(D.windowStartM).padStart(2,'0');
+  const eh = String(D.windowEndH).padStart(2,'0');
+  const em = String(D.windowEndM).padStart(2,'0');
+  const wsi = g('windowStart'); const wei = g('windowEnd');
+  if (wsi) wsi.value = `${sh}:${sm}`;
+  if (wei) wei.value = `${eh}:${em}`;
+
+  // Live clock + window status
+  updateWindowClock();
+}
+
+function updateWindowClock() {
+  const ct = g('currentTime');
+  const ls = g('liveWindowStatus');
+  if (!ct) return;
+  const now = new Date();
+  ct.textContent = now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  if (ls) {
+    const ws2 = getWindowStatus();
+    ls.textContent = ws2.open ? '🟢 Open now' : '🔴 ' + ws2.label;
+    ls.style.color = ws2.color;
+  }
+}
+
+// Update clock every second when on settings page
+setInterval(() => { if (UI.view === 'settings') updateWindowClock(); }, 1000);
+
+function toggleWindow(checked) {
+  D.windowEnabled = checked;
+  save();
+  renderWindowSettings();
+  showToast(checked ? 'Response window enabled ✓' : 'Window disabled — quiz always open');
+}
+
+function saveWindowSettings() {
+  const wsi = g('windowStart'); const wei = g('windowEnd');
+  if (wsi && wsi.value) {
+    const [h, m] = wsi.value.split(':').map(Number);
+    D.windowStartH = h; D.windowStartM = m;
+  }
+  if (wei && wei.value) {
+    const [h, m] = wei.value.split(':').map(Number);
+    D.windowEndH = h; D.windowEndM = m;
+  }
+  D.windowEnabled = g('windowEnabled')?.checked ?? D.windowEnabled;
+  save();
+  renderWindowSettings();
+}
+
+// ════════════════════════════════════════════════════
+//  WEEKLY LEADERBOARD
+// ════════════════════════════════════════════════════
+function getWeekDates() {
+  // Returns array of 'DD/MM/YYYY' strings for Mon–Sun of current week
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun
+  const mon = new Date(now);
+  mon.setDate(now.getDate() - (day === 0 ? 6 : day - 1));
+  const dates = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(mon);
+    d.setDate(mon.getDate() + i);
+    dates.push(d.toLocaleDateString('en-GB'));
+  }
+  return dates;
+}
+
+function renderWeeklyLeaderboard() {
+  const weekDates = getWeekDates();
+  const mon = weekDates[0], sun = weekDates[6];
+  const wl = g('weekLabel');
+  if (wl) wl.textContent = `(${mon} – ${sun})`;
+
+  // Get all results from this week
+  const weekResults = D.results.filter(r => weekDates.includes(r.date));
+
+  // Build weekly standings per rep
+  const standings = {};
+  D.reps.forEach(r => {
+    standings[r.empId] = { name: r.name, empId: r.empId, region: r.region||'', pts: 0, days: new Set(), scores: [] };
+  });
+
+  weekResults.forEach(r => {
+    if (!standings[r.empId]) {
+      standings[r.empId] = { name: r.repName, empId: r.empId, region: r.region||'', pts: 0, days: new Set(), scores: [] };
+    }
+    standings[r.empId].pts += Number(r.points) || 0;
+    standings[r.empId].days.add(r.date);
+    standings[r.empId].scores.push(Number(r.pct) || 0);
+  });
+
+  const sorted = Object.values(standings)
+    .map(s => ({ ...s, days: s.days.size, avgScore: s.scores.length ? Math.round(s.scores.reduce((a,b)=>a+b,0)/s.scores.length) : 0 }))
+    .sort((a, b) => b.pts - a.pts);
+
+  const wb = g('weeklyBody');
+  if (!wb) return;
+
+  if (!sorted.length) {
+    wb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--mu);padding:22px;">No data for this week yet.</td></tr>`;
+    return;
+  }
+
+  wb.innerHTML = sorted.map((r, i) => {
+    const m = i===0 ? '🥇 ' : i===1 ? '🥈 ' : i===2 ? '🥉 ' : '';
+    const maxPts = 5 * 20 * 5; // 5 questions × 20pts × 5 days
+    const pctOfMax = Math.min(100, Math.round((r.pts / maxPts) * 100));
+    const isLeader = i === 0 && r.pts > 0;
+    return `<tr ${isLeader ? 'style="background:rgba(245,200,66,0.05);"' : ''}>
+      <td><div class="rn ${i<3?'rn'+(i+1):''}">${i+1}</div></td>
+      <td><div class="fl">
+        <div class="av" style="background:${avc(i)}">${ini(r.name)}</div>
+        <span style="font-weight:500;">${r.name}${isLeader?' <span style="font-size:10px;background:var(--god);color:var(--go);padding:2px 7px;border-radius:99px;margin-left:4px;">Weekly leader</span>':''}</span>
+      </div></td>
+      <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--mu);">${r.empId}</td>
+      <td style="font-size:12px;color:var(--mu);">${r.region||'—'}</td>
+      <td>
+        <div class="sbar-w">
+          <div class="sbar"><div class="sbar-f" style="width:${pctOfMax}%;background:${r.pts>=400?'var(--go)':r.pts>=200?'var(--ac)':'var(--bl)'}"></div></div>
+          <span class="stxt" style="color:${r.pts>=400?'var(--go)':r.pts>=200?'var(--ac)':'var(--tx)'};font-weight:${r.pts>0?'600':'400'};">${r.pts}</span>
+        </div>
+      </td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;">${r.days}/5</td>
+      <td><div class="sbar-w"><div class="sbar" style="min-width:40px;"><div class="sbar-f" style="width:${r.avgScore}%;background:var(--ac)"></div></div><span class="stxt">${r.avgScore}%</span></div></td>
+    </tr>`;
+  }).join('');
+}
+
+
+function renderRewards(){
+  renderWeeklyLeaderboard();
+  const sym=D.currSymbol||'₹';
+  const pts=UI.currentRep?(D.allTime.find(r=>r.empId===UI.currentRep.empId)?.pts||D.reps.find(r=>r.empId===UI.currentRep.empId)?.pts||0):999999;
+  g('rewardsGrid').innerHTML=D.rewards.map(r=>{
+    const earned=pts>=r.thresh;
+    return `<div class="rwcard ${earned?'earned':''}"><div class="rwico">${r.icon}</div><div class="rwtitle">${r.title}</div><div class="rwdesc">${r.desc}</div>${earned?'<div class="rwtag">✓ Earned</div>':'<div style="font-size:10px;color:var(--mu);margin-top:7px;text-transform:uppercase;letter-spacing:.5px;">Locked</div>'}</div>`;
+  }).join('');
+
+  const sorted=[...D.allTime].sort((a,b)=>(b.pts||0)-(a.pts||0));
+  const display=sorted.length?sorted:D.reps.map(r=>({name:r.name,empId:r.empId,region:r.region||'',rh:r.rh||'',pts:r.pts||0,rewardTotal:0,quizzes:0,avgScore:0})).sort((a,b)=>b.pts-a.pts);
+  g('allTimeBody').innerHTML=display.map((r,i)=>`<tr>
+    <td><div class="rn ${i<3?'rn'+(i+1):''}">${i+1}</div></td>
+    <td><div class="fl"><div class="av" style="background:${avc(i)}">${ini(r.name)}</div><span style="font-weight:500;">${r.name}</span></div></td>
+    <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--mu);">${r.empId||'—'}</td>
+    <td style="font-size:12px;color:var(--mu);">${r.region||'—'}</td>
+    <td style="font-size:12px;color:var(--mu);">${r.rh||'—'}</td>
+    <td style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600;">${(r.pts||0).toLocaleString()}</td>
+    <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--go);">${sym}${(r.rewardTotal||0).toLocaleString()}</td>
+    <td style="font-family:'DM Mono',monospace;font-size:12px;">${r.quizzes||0}</td>
+    <td><div class="sbar-w"><div class="sbar" style="min-width:40px;"><div class="sbar-f" style="width:${r.avgScore||0}%;background:var(--ac)"></div></div><span class="stxt">${r.avgScore||0}%</span></div></td>
+  </tr>`).join('');
+}
+
+// ════════════════════════════════════════════════════
+//  SETTINGS
+// ════════════════════════════════════════════════════
+function renderSettings(){
+  g('sheetUrlInput').value=D.sheetUrl||'';
+  g('webhookInput').value=D.webhook||'';
+  g('portalName').value=D.portalName||'SalesIQ';
+  g('orgName').value=D.orgName||'Field Sales Team';
+  g('portalLink').value=D.portalLink||'';
+  g('currSymbol').value=D.currSymbol||'₹';
+  g('rewardPerQ').value=D.rewardPerQ||50;
+  g('bonusPerfect').value=D.bonusPerfect||200;
+  g('detectedId').textContent=D.sheetId||'—';
+  updateConnBadge();updateRewardExample();
+  renderWindowSettings();
+}
+
+function saveSettings(){
+  D.portalName=v('portalName')||'SalesIQ';
+  D.orgName=v('orgName')||'Field Sales Team';
+  D.portalLink=v('portalLink');
+  D.currSymbol=v('currSymbol')||'₹';
+  D.rewardPerQ=Number(g('rewardPerQ')?.value)||50;
+  D.bonusPerfect=Number(g('bonusPerfect')?.value)||200;
+  // Also persist window toggle if checkbox is present
+  const weCb = g('windowEnabled');
+  if (weCb) D.windowEnabled = weCb.checked;
+  save();updateRewardExample();
+}
+
+function onSheetUrlChange(){
+  const url=v('sheetUrlInput');
+  const m=url.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  D.sheetUrl=url;D.sheetId=m?m[1]:'';
+  g('detectedId').textContent=D.sheetId||'—';
+  save();
+}
+function onWebhookChange(){D.webhook=v('webhookInput');save();updateConnBadge();}
+function updateConnBadge(){
+  const b=g('sheetBadge');const dot=document.querySelector('.gsdot');
+  if(b){b.className='badge '+(D.webhook?'b-gr':'b-wa');b.textContent=D.webhook?'● Connected':'Not connected';}
+  if(dot)dot.className='gsdot'+(D.webhook?' live':'');
+}
+async function testConn(){
+  if(!D.webhook){showToast('Enter webhook URL first',true);return;}
+  g('connMsg').textContent='Testing…';
+  const res=await sheetGet({action:'ping'});
+  if(res?.status==='ok'){g('connMsg').textContent='✓ Connected at '+new Date().toLocaleTimeString();g('connMsg').style.color='var(--gr)';updateConnBadge();showToast('✓ Connected to Google Sheets!');}
+  else{g('connMsg').textContent='✗ Failed';g('connMsg').style.color='var(--re)';showToast('Connection failed — check URL',true);}
+}
+async function syncFromSheet(){
+  if(!D.webhook){showToast('Connect Sheet first',true);return;}
+  showToast('Syncing…');
+  const res=await sheetGet({action:'getData'});
+  if(res){
+    if(res.reps?.length)D.reps=res.reps;
+    if(res.quizzes?.length)D.quizzes=res.quizzes;
+    if(res.results)D.results=mergeResults(D.results,res.results);
+    if(res.allTime)D.allTime=res.allTime;
+    if(res.products?.length)D.products=res.products;
+    save();showToast('✓ Synced from Google Sheets');renderAdmin();
+  }else showToast('Sync failed',true);
+}
+function changeAdminCreds(){
+  const cur=v('curPwd'),nu=v('newUser'),np=v('newPwd');
+  if(D.adminPass&&cur!==D.adminPass){showToast('Current password incorrect',true);return;}
+  if(!np){showToast('New password required',true);return;}
+  if(nu)D.adminUser=nu;D.adminPass=np;save();
+  g('curPwd').value='';g('newUser').value='';g('newPwd').value='';
+  showToast('Credentials updated ✓');
+}
+
+// ════════════════════════════════════════════════════
+//  GOOGLE SHEETS
+// ════════════════════════════════════════════════════
+async function sheetGet(params={}){
+  if(!D.webhook)return null;
+  try{const r=await fetch(D.webhook+'?'+new URLSearchParams(params).toString());return await r.json();}
+  catch(_){return null;}
+}
+async function sheetPost(body={}){
+  if(!D.webhook)return null;
+  try{const r=await fetch(D.webhook,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'text/plain'}});return await r.json();}
+  catch(_){return null;}
+}
+async function pushDataToSheet(){
+  if(!D.webhook)return;
+  await sheetPost({action:'saveData',quizzes:JSON.stringify(D.quizzes),reps:JSON.stringify(D.reps),products:JSON.stringify(D.products)});
+}
+
+// ════════════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════════════
+function copyLink(){navigator.clipboard?.writeText(D.portalLink||window.location.href);showToast('Rep portal link copied 🔗');}
+
+// ════════════════════════════════════════════════════
+//  BOOT — show auth screen first (rep tab by default)
+// ════════════════════════════════════════════════════
+g('authScreen').style.display='block';
+switchAuthTab('rep');
+</script>
+</body>
+</html>
